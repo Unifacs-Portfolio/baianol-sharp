@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>Gym-status</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+<body>
+    <div class="principal"> <!-- Esquerda da pagina -->
+        <section class="principal-esquerda">
+            <div class="tagline">
+                <span class="dot"></span> Movimente-se do seu jeito pae
+            </div>
+
+            <h1 class="principal-titulo">
+                Treine com força <br>
+            </h1>
+            <p class="description">
+                Organize seus exercícios, distribua sua semana e acompanhe cada treino — com espaço para ajustar a
+                carga, respeitar seu descanso e celebrar a constância.
+            </p>
+
+            <div class="cta-grupo">
+                <button id="bnt-avancar" class="bnt-primario">Organizar o treinos &rarr; </button>
+                <span class="cta-subtitle"> É rápido e prático</span>
+            </div>
+        </section>
+
+        <section class="principal-direita">
+            <div class="card-preview">
+                <div class="card-cabecario">
+                    <div>
+                        <span class="card-subtitulo"> Seu molejo, sua história </span>
+                        <h2 class="card-titulo"> Uma semana de cada vez </h2>
+                    </div>
+
+                    <div class="grid-dias">
+                        <div class="day-card" data-dia="1">
+                            <span>SEG</span>
+                            <span class="day-dot"></span>
+                        </div>
+                        <div class="day-card" data-dia="2">
+                            <span>TER</span>
+                            <span class="day-dot"></span>
+                        </div>
+                        <div class="day-card" data-dia="3">
+                            <span>QUA</span>
+                            <span class="day-dot"></span>
+                        </div>
+                        <div class="day-card" data-dia="4">
+                            <span>QUI</span>
+                            <span class="day-dot"></span>
+                        </div>
+                        <div class="day-card" data-dia="5">
+                            <span>SEX</span>
+                            <span class="day-dot"></span>
+                        </div>
+                        <div class="day-card" data-dia="5">
+                            <span>SAB</span>
+                            <span class="day-dot"></span>
+                        </div>
+                        <div class="day-card" data-dia="5">
+                            <span>DOM</span>
+                            <span class="day-dot"></span>
+                        </div>
+                    </div>
+
+                    <div class="info-card-workout">
+                        <div>
+                            <span class="workout-subtitulo">UMA ROTINA COM INTENÇÃO</span>
+                            <h3 class="workout-titulo">Força</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </section>
+        </div>
+
+       
+
+
+        <h1>Treino com Gym Status</h1>
+ 
+<h2>Dias da semana</h2>
+<div id="dias"></div>
+<p id="resumo"></p>
+ 
+<hr>
+<h2 id="tituloDia"></h2>
+<p>
+  <label>Treino do dia:
+    <select id="selTreino">
+      <option value="A">Treino A</option>
+      <option value="B">Treino B</option>
+      <option value="-">Descanso</option>
+    </select>
+  </label>
+</p>
+<h3 id="nomeTreino"></h3>
+<div id="lista"></div>
+<p><button id="btnConcluir"></button></p>
+ 
+<hr>
+<h2>Tempo de descanso</h2>
+<p>
+  <label>Descanso (segundos):
+    <input type="number" id="tempo" min="5" max="600" step="5" value="60">
+  </label>
+</p>
+<p>
+  <button id="btnIniciar">Iniciar</button>
+  <button id="btnPausar">Pausar</button>
+  <button id="btnZerar">Zerar</button>
+</p>
+<p><progress id="barra" value="0" max="1" width="300"></progress> <strong id="restante">60s</strong></p>
+<p id="statusTimer">Pronto para descansar.</p>
+ 
+        <script src="script.js"></script>
+</body>
+</html>
