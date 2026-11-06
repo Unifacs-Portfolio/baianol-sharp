@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 
-<head>
-
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +9,7 @@
     </head>
 
 <body>
-    <div class="principal"> <!-- Esquerda da pagina -->
+    <div class="principal"> 
         <section class="principal-esquerda">
             <div class="tagline">
                 <span class="dot"></span> Movimente-se do seu jeito pae
@@ -36,7 +34,7 @@
                 <div class="card-cabecario">
                     <div>
                         <span class="card-subtitulo"> Seu molejo, sua história </span>
-                        <h2 class="card-titulo"> Uma semana de cada vez </h2>
+                        <h2 class="card-titulo"> Um peso por vez </h2>
                     </div>
 
                     <div class="grid-dias">
@@ -60,11 +58,11 @@
                             <span>SEX</span>
                             <span class="day-dot"></span>
                         </div>
-                        <div class="day-card" data-dia="5">
+                        <div class="day-card" data-dia="6">
                             <span>SAB</span>
                             <span class="day-dot"></span>
                         </div>
-                        <div class="day-card" data-dia="5">
+                        <div class="day-card" data-dia="7">
                             <span>DOM</span>
                             <span class="day-dot"></span>
                         </div>
@@ -82,10 +80,9 @@
         </div>
 
        
-
-
         <h1>Treino com Gym Status</h1>
- 
+
+<hr>
 <h2>Dias da semana</h2>
 <div id="dias"></div>
 <p id="resumo"></p>
@@ -119,7 +116,11 @@
 </p>
 <p><progress id="barra" value="0" max="1" width="300"></progress> <strong id="restante">60s</strong></p>
 <p id="statusTimer">Pronto para descansar.</p>
- 
+
+
+        <h2>Treinos da semana</h2>
+        <ul id="resumoSemana" class="resumo-semana"></ul>
+
         <script src="script.js"></script>
 </body>
 </html>

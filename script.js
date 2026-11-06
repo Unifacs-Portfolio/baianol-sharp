@@ -1,7 +1,11 @@
+// Estamos usando:  const | let | if | else | function | return |try | catch
+
+
 document.addEventListener('DOMContentLoaded', () => {
   const btnOrganizar = document.getElementById('btn-organizar');
 
   btnOrganizar.addEventListener('click', () => {
+    document.getElementById('area-treinos').scrollIntoView({ behavior: 'smooth' });
   });
 });
 
@@ -167,7 +171,38 @@ document.getElementById('selTreino').onchange = e => {
 };
  
 function renderTudo() { renderDias(); renderTreino(); }
+
+/* ======= resumo da semana ======= */
+const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0]; // Segunda a Domingo
  
+function renderResumoSemana() {
+  const ul = document.getElementById('resumoSemana');
+  const hoje = new Date().getDay();
+  ul.innerHTML = '';
+ 
+  ORDEM_SEMANA.forEach(i => {
+    const t = treinoDoDia(i);
+    const treino = t === '-' ? 'Descanso' : 'Treino ' + t + ' – ' + TREINOS[t].nome;
+ 
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'resumo-item' + (i === hoje ? ' hoje' : '');
+    b.textContent = DIAS[i] + ' → ' + treino + (i === hoje ? ' (hoje)' : '') + (concluidos[i] ? ' ✅' : '');
+    // Clicar no dia seleciona ele e desce até o treino daquele dia
+    b.onclick = () => {
+      diaSel = i;
+      renderTudo();
+      document.getElementById('tituloDia').scrollIntoView({ behavior: 'smooth' });
+    };
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+}
+ 
+function renderTudo() { renderDias(); renderTreino(); renderResumoSemana(); }
+
+
 /* ---------- timer de descanso ---------- */
 const barra = document.getElementById('barra');
 const rotulo = document.getElementById('restante');
