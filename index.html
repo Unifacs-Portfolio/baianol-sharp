@@ -62,7 +62,7 @@
                             <span>SAB</span>
                             <span class="day-dot"></span>
                         </div>
-                        <div class="day-card" data-dia="7">
+                        <div class="day-card" data-dia="0">
                             <span>DOM</span>
                             <span class="day-dot"></span>
                         </div>
@@ -86,21 +86,45 @@
 <h2>Dias da semana</h2>
 <div id="dias"></div>
 <p id="resumo"></p>
+        <h2>Treinos da semana</h2>
+        <ul id="resumoSemana" class="resumo-semana"></ul>
  
 <hr>
 <h2 id="tituloDia"></h2>
 <p>
   <label>Treino do dia:
-    <select id="selTreino">
-      <option value="A">Treino A</option>
-      <option value="B">Treino B</option>
-      <option value="-">Descanso</option>
-    </select>
+    <select id="selTreino"></select>
   </label>
 </p>
+
+<div id="formNovoTreino" hidden>
+  <h3 id="tituloNovo">Novo treino</h3>
+  <p>
+    <label>Nome do treino:
+      <input type="text" id="novoNome" maxlength="40" placeholder="Ex.: Pernas">
+    </label>
+  </p>
+ 
+  <h4>Exercícios</h4>
+  <ul id="novoLista"></ul>
+  <p>
+    <input type="text" id="exNome" maxlength="40" placeholder="Exercício">
+    <input type="number" id="exSeries" min="1" value="3" style="width:4em"> séries ×
+    <input type="number" id="exReps" min="1" value="10" style="width:4em"> reps ·
+    <input type="number" id="exCarga" min="0" step="0.5" value="0" style="width:5em"> kg
+    <button type="button" id="btnAddEx">Adicionar exercício</button>
+  </p>
+  <p id="novoMsg"></p>
+  <p>
+    <button type="button" id="btnSalvarTreino">Salvar treino</button>
+    <button type="button" id="btnCancelarTreino">Cancelar</button>
+  </p>
+</div>
+ 
 <h3 id="nomeTreino"></h3>
 <div id="lista"></div>
 <p><button id="btnConcluir"></button></p>
+<p><button type="button" id="btnApagarTreino" hidden>Apagar este treino</button></p>
  
 <hr>
 <h2>Tempo de descanso</h2>
@@ -117,10 +141,6 @@
 <p><progress id="barra" value="0" max="1" width="300"></progress> <strong id="restante">60s</strong></p>
 <p id="statusTimer">Pronto para descansar.</p>
 
-
-        <h2>Treinos da semana</h2>
-        <ul id="resumoSemana" class="resumo-semana"></ul>
-
-        <script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Estamos usando:  const | let | if | else | function | return |try | catch
+// Estamos usando: const | let | if | else | function | return | try | catch
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -37,9 +37,9 @@ const TREINOS = {
     ['Crucifixo', 3, 12, 12], ['Desenvolvimento', 3, 10, 14], ['Tríceps corda', 3, 12, 20] ] },
   B: { nome: 'Costas, bíceps e pernas', ex: [
     ['Puxada frontal', 4, 10, 40], ['Remada curvada', 3, 10, 30],
-    ['Rosca direta', 3, 12, 15], ['Agachamento', 4, 10, 50], ['Leg press', 3, 12, 100] ] }
+    ['Rosca direta', 3, 12, 15], ['Agachamento', 4, 10, 50], ['Leg press', 3, 12, 100] ] },
 };
- 
+
 /* ---------- armazenamento ---------- */
 const mem = {};
 function ler(k, padrao) {
@@ -50,7 +50,20 @@ function gravar(k, v) {
   mem[k] = v;
   try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
 }
+
+/* ---------- treinos criados pelo usuário ---------- */
+const customs = ler('gs-treinos-custom', {});
+Object.assign(TREINOS, customs);
  
+// Treino A/B aparecem como "Treino A – nome"; os criados aparecem só com o nome
+function tituloTreino(t) {
+  const T = TREINOS[t];
+  return T.custom ? T.nome : tituloTreino(t);
+}
+function siglaTreino(t) {
+  return TREINOS[t].custom ? TREINOS[t].nome : t;
+}
+
 /* ---------- semana atual ---------- */
 function chaveSemana() {
   const d = new Date();
@@ -73,7 +86,7 @@ function renderDias() {
   for (let i = 0; i < 7; i++) {
     const b = document.createElement('button');
     const t = treinoDoDia(i);
-    b.textContent = (i === diaSel ? '▶ ' : '') + CURTO[i] + (t !== '-' ? ' (' + t + ')' : '') + (concluidos[i] ? ' ✅' : '');
+    b.textContent = (i === diaSel ? '▶ ' : '') + CURTO[i] + (concluidos[i] ? ' ✅' : '');
     b.onclick = () => { diaSel = i; renderTudo(); };
     box.appendChild(b);
     box.appendChild(document.createTextNode(' '));
@@ -85,17 +98,32 @@ function renderDias() {
 }
  
 /* ---------- treino do dia ---------- */
+
+function preencherSelect() {
+  const sel = document.getElementById('selTreino');
+  sel.innerHTML = '';
+  Object.keys(TREINOS).forEach(k => {
+    sel.add(new Option(TREINOS[k].custom ? TREINOS[k].nome : 'Treino ' + k, k));
+  });
+  sel.add(new Option('Descanso', '-'));
+  sel.add(new Option('Novo treino', '__novo__'));
+}
+ 
 function renderTreino() {
   const t = treinoDoDia(diaSel);
+  preencherSelect();
+  formNovo.hidden = true; 
   document.getElementById('tituloDia').textContent = 'Treino de ' + DIAS[diaSel] + (diaSel === new Date().getDay() ? ' (hoje)' : '');
   document.getElementById('selTreino').value = t;
   const lista = document.getElementById('lista');
   lista.innerHTML = '';
   const btn = document.getElementById('btnConcluir');
  
+  document.getElementById('btnApagarTreino').hidden = !(t !== '-' && TREINOS[t].custom);
+
   if (t === '-') {
     document.getElementById('nomeTreino').textContent = 'Dia de descanso ';
-    btn.hidden = true;
+    btn.hidden = false; // Descanso pode ser concluído
     return;
   }
   btn.hidden = false;
@@ -108,7 +136,7 @@ function renderTreino() {
   };
  
   const T = TREINOS[t];
-  document.getElementById('nomeTreino').textContent = 'Treino ' + t + ' – ' + T.nome;
+  document.getElementById('nomeTreino').textContent = tituloTreino(t);
  
   T.ex.forEach(([nome, series, reps, cargaPadrao]) => {
     const chave = t + '|' + nome;
@@ -165,15 +193,114 @@ function renderTreino() {
 }
  
 document.getElementById('selTreino').onchange = e => {
+  if (e.target.value === '__novo__') { abrirFormNovo(); return; }
   override[diaSel] = e.target.value;
   gravar('gs-treino-' + SEMANA, override);
   renderTudo();
 };
+
+/* ======= criar novo treino ======= */
+const formNovo = document.getElementById('formNovoTreino');
+const novoNome = document.getElementById('novoNome');
+const novoMsg = document.getElementById('novoMsg');
+const exNome = document.getElementById('exNome');
+const exSeries = document.getElementById('exSeries');
+const exReps = document.getElementById('exReps');
+const exCarga = document.getElementById('exCarga');
+let exerciciosNovos = []; 
  
+function abrirFormNovo() {
+  exerciciosNovos = [];
+  novoNome.value = '';
+  novoMsg.textContent = '';
+  document.getElementById('tituloNovo').textContent = 'Novo treino para ' + DIAS[diaSel];
+  renderNovosEx();
+  formNovo.hidden = false;
+  novoNome.focus();
+}
+ 
+function fecharFormNovo() {
+  formNovo.hidden = true;
+  document.getElementById('selTreino').value = treinoDoDia(diaSel); 
+}
+ 
+function renderNovosEx() {
+  const ul = document.getElementById('novoLista');
+  ul.innerHTML = '';
+  exerciciosNovos.forEach(([nome, series, reps, carga], idx) => {
+    const li = document.createElement('li');
+    li.textContent = nome + ' – ' + series + ' × ' + reps + ' – ' + carga + ' kg ';
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = '✕';
+    x.onclick = () => { exerciciosNovos.splice(idx, 1); renderNovosEx(); };
+    li.appendChild(x);
+    ul.appendChild(li);
+  });
+}
+
+document.getElementById('btnAddEx').onclick = () => {
+  const nome = exNome.value.trim();
+  if (!nome) { exNome.focus(); return; }
+  const series = Math.max(1, parseInt(exSeries.value, 10) || 1);
+  const reps = Math.max(1, parseInt(exReps.value, 10) || 1);
+  const carga = Math.max(0, parseFloat(exCarga.value) || 0);
+  exerciciosNovos.push([nome, series, reps, carga]);
+  exNome.value = '';
+  novoMsg.textContent = '';
+  renderNovosEx();
+  exNome.focus();
+};
+ 
+exNome.onkeydown = e => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnAddEx').click(); }
+};
+ 
+document.getElementById('btnSalvarTreino').onclick = () => {
+  const nome = novoNome.value.trim();
+  if (!nome) { novoMsg.textContent = 'Dê um nome ao treino.'; novoNome.focus(); return; }
+  if (!exerciciosNovos.length) { novoMsg.textContent = 'Adicione pelo menos um exercício.'; exNome.focus(); return; }
+ 
+  const id = 'C' + Date.now();
+  customs[id] = { nome, custom: true, ex: exerciciosNovos };
+  TREINOS[id] = customs[id];
+  gravar('gs-treinos-custom', customs);
+ 
+  override[diaSel] = id;
+  gravar('gs-treino-' + SEMANA, override);
+  renderTudo();
+};
+ 
+document.getElementById('btnCancelarTreino').onclick = fecharFormNovo;
+
+document.getElementById('btnApagarTreino').onclick = () => {
+  const t = treinoDoDia(diaSel);
+  if (t === '-' || !TREINOS[t] || !TREINOS[t].custom) return;
+  if (!confirm('Apagar o treino "' + TREINOS[t].nome + '"?')) return;
+
+  // remove o treino
+  delete customs[t];
+  delete TREINOS[t];
+  gravar('gs-treinos-custom', customs);
+
+  // remove as cargas salvas desse treino
+  Object.keys(cargas).forEach(k => { if (k.startsWith(t + '|')) delete cargas[k]; });
+  gravar('gs-cargas', cargas);
+
+  // os dias da semana que usavam esse treino viram descanso
+  for (let d = 0; d < 7; d++) {
+    if (override[d] === t) { override[d] = '-'; delete concluidos[d]; }
+  }
+  gravar('gs-treino-' + SEMANA, override);
+  gravar('gs-concl-' + SEMANA, concluidos);
+
+  renderTudo();
+};
+
 function renderTudo() { renderDias(); renderTreino(); }
 
 /* ======= resumo da semana ======= */
-const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0]; // Segunda a Domingo
+const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
  
 function renderResumoSemana() {
   const ul = document.getElementById('resumoSemana');
@@ -182,14 +309,13 @@ function renderResumoSemana() {
  
   ORDEM_SEMANA.forEach(i => {
     const t = treinoDoDia(i);
-    const treino = t === '-' ? 'Descanso' : 'Treino ' + t + ' – ' + TREINOS[t].nome;
+    const treino = t === '-' ? 'Descanso' : tituloTreino(t);
  
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'resumo-item' + (i === hoje ? ' hoje' : '');
     b.textContent = DIAS[i] + ' → ' + treino + (i === hoje ? ' (hoje)' : '') + (concluidos[i] ? ' ✅' : '');
-    // Clicar no dia seleciona ele e desce até o treino daquele dia
     b.onclick = () => {
       diaSel = i;
       renderTudo();
