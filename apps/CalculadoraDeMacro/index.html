@@ -169,6 +169,22 @@
         .error.visible {
             display: block;
         }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .save-status {
+            margin: 10px 0 0;
+            color: var(--success-color);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .save-status:empty {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -219,6 +235,8 @@
                 <li><span>Água</span> <span id="water-value" class="highlight">0 L</span></li>
             </ul>
             <p id="summary-text"></p>
+            <button id="save-btn" type="button">Salvar e enviar dados (JSON)</button>
+            <p id="save-status" class="save-status" aria-live="polite"></p>
         </section>
     </main>
 
