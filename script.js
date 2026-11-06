@@ -2,7 +2,7 @@
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  const btnOrganizar = document.getElementById('btn-organizar');
+  const btnOrganizar = document.getElementById('btn-avancar');
 
   btnOrganizar.addEventListener('click', () => {
     document.getElementById('area-treinos').scrollIntoView({ behavior: 'smooth' });
@@ -58,7 +58,7 @@ Object.assign(TREINOS, customs);
 // Treino A/B aparecem como "Treino A – nome"; os criados aparecem só com o nome
 function tituloTreino(t) {
   const T = TREINOS[t];
-  return T.custom ? T.nome : tituloTreino(t);
+  return T.custom ? T.nome : 'Treino ' + t + ' – ' + T.nome;
 }
 function siglaTreino(t) {
   return TREINOS[t].custom ? TREINOS[t].nome : t;
@@ -77,7 +77,10 @@ let cargas = ler('gs-cargas', {});                // {"A|Supino reto": 42.5}
 let feitos = ler('gs-feitos-' + SEMANA, {});      // {"1|Supino reto|2": true}
 let override = ler('gs-treino-' + SEMANA, {});    // {dia: 'A'|'B'|'-'}
  
-function treinoDoDia(d) { return override[d] || PLANO[d]; }
+  function treinoDoDia(d) {
+    const t = override[d] || PLANO[d];
+    return t === '-' || TREINOS[t] ? t : '-';
+  }
  
 /* ---------- dias da semana ---------- */
 function renderDias() {
@@ -294,7 +297,6 @@ document.getElementById('btnApagarTreino').onclick = () => {
   gravar('gs-treino-' + SEMANA, override);
   gravar('gs-concl-' + SEMANA, concluidos);
 
-  renderTudo();
 };
 
 function renderTudo() { renderDias(); renderTreino(); }
