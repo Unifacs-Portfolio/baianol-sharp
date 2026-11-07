@@ -83,26 +83,17 @@
             <button type="button" id="btnCancelarTreino">Cancelar</button>
         </p>
     </div>
+    
+    <p>
+        <label>Descanso entre séries (segundos):
+            <input type="number" id="tempo" min="5" max="600" step="5" value="60">
+        </label>
+    </p>
 
     <h3 id="nomeTreino"></h3>
     <div id="lista"></div>
     <p><button id="btnConcluir"></button></p>
     <p><button type="button" id="btnApagarTreino" hidden>Apagar este treino</button></p>
-
-    <hr>
-    <h2>Tempo de descanso</h2>
-    <p>
-        <label>Descanso (segundos):
-            <input type="number" id="tempo" min="5" max="600" step="5" value="60">
-        </label>
-    </p>
-    <p>
-        <button id="btnIniciar">Iniciar</button>
-        <button id="btnPausar">Pausar</button>
-        <button id="btnZerar">Zerar</button>
-    </p>
-    <p><progress id="barra" value="0" max="1"></progress> <strong id="restante">60s</strong></p>
-    <p id="statusTimer">Pronto para descansar.</p>
 </div>
 
 <script src="script.js"></script>

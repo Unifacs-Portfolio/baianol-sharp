@@ -143,10 +143,19 @@ function renderTreino() {
     const lg = document.createElement('legend');
     lg.textContent = nome;
     fs.appendChild(lg);
+
+    // Esquerda: timer de descanso deste exercício | Direita: dados do exercício
+    const caixa = document.createElement('div');
+    caixa.className = 'exercicio-caixa';
+    const corpo = document.createElement('div');
+    corpo.className = 'exercicio-corpo';
+    const m = criarTimerExercicio(chave);
+    caixa.append(m.el, corpo);
+    fs.appendChild(caixa);
  
     const p = document.createElement('p');
     p.textContent = series + ' séries × ' + reps + ' repetições';
-    fs.appendChild(p);
+    corpo.appendChild(p);
  
     /* séries concluídas */
     const ps = document.createElement('p');
@@ -158,14 +167,14 @@ function renderTreino() {
       cb.type = 'checkbox';
       cb.checked = !!feitos[k];
       cb.onchange = () => {
-        if (cb.checked) { feitos[k] = true; iniciarTimer(); } else delete feitos[k];
+        if (cb.checked) { feitos[k] = true; iniciarTimer(chave, m); } else delete feitos[k];
         gravar('gs-feitos-' + SEMANA, feitos);
       };
       lb.appendChild(cb);
       lb.appendChild(document.createTextNode(' ' + s + '  '));
       ps.appendChild(lb);
     }
-    fs.appendChild(ps);
+    corpo.appendChild(ps);
  
     /* contador de carga editável */
     const pc = document.createElement('p');
@@ -182,7 +191,7 @@ function renderTreino() {
     mais.onclick = () => salvar(cargas[chave] + 2.5);
     inp.onchange = () => salvar(inp.value);
     pc.append(menos, ' ', inp, ' ', mais);
-    fs.appendChild(pc);
+    corpo.appendChild(pc);
  
     lista.appendChild(fs);
   });
@@ -324,19 +333,87 @@ function renderTudo() { renderDias(); renderTreino(); renderResumoSemana(); }
 
 
 /* ---------- timer de descanso ---------- */
-const barra = document.getElementById('barra');
-const rotulo = document.getElementById('restante');
-const status = document.getElementById('statusTimer');
 const campo = document.getElementById('tempo');
 let duracao = 60000, restanteMs = 60000, fim = 0, rodando = false, raf = 0;
+
+// O timer é um só (descansa-se de um exercício por vez). Quem mostra a contagem
+// é o "mostrador" do exercício que iniciou o descanso; os outros ficam parados.
+let mostrador = null;     // { el, barra, rotulo, status } do exercício ativo
+let chaveAtiva = null;    // qual exercício está usando o timer
+let textoStatus = 'Pronto para descansar.';
+
+function setStatus(txt) {
+  textoStatus = txt;
+  if (mostrador) mostrador.status.textContent = txt;
+}
+
+// Passa o timer para outro exercício; o anterior volta ao estado parado
+function trocarMostrador(chave, m) {
+  if (mostrador && mostrador !== m) {
+    mostrador.barra.value = 0;
+    mostrador.rotulo.textContent = '—';
+    mostrador.status.textContent = 'Pronto para descansar.';
+  }
+  chaveAtiva = chave;
+  mostrador = m;
+}
+
+// Monta o quadro do timer que aparece à esquerda de cada exercício
+function criarTimerExercicio(chave) {
+  const el = document.createElement('div');
+  el.className = 'exercicio-timer';
+
+  const titulo = document.createElement('strong');
+  titulo.textContent = 'Descanso';
+
+  const barraEl = document.createElement('progress');
+  barraEl.max = 1;
+  barraEl.value = 0;
+
+  const rotuloEl = document.createElement('strong');
+  rotuloEl.textContent = '—';
+
+  const statusEl = document.createElement('small');
+  statusEl.textContent = 'Pronto para descansar.';
+
+  const m = { el, barra: barraEl, rotulo: rotuloEl, status: statusEl };
+
+  const botoes = document.createElement('div');
+  botoes.className = 'botoes';
+  [
+    ['Iniciar', () => iniciarTimer(chave, m)],
+    ['Pausar',  () => { if (chaveAtiva === chave) pausar(); }],
+    ['Zerar',   () => { if (chaveAtiva === chave) zerar(); }]
+  ].forEach(([texto, acao]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = texto;
+    b.onclick = acao;
+    botoes.appendChild(b);
+  });
+
+  const linha = document.createElement('div');
+  linha.append(barraEl, ' ', rotuloEl);
+
+  el.append(titulo, botoes, linha, statusEl);
+
+  // Se a tela foi redesenhada com o timer rodando neste exercício, continua mostrando a contagem
+  if (chaveAtiva === chave) {
+    mostrador = m;
+    desenhar();
+    statusEl.textContent = textoStatus;
+  }
+  return m;
+}
  
 function duracaoCampo() {
   const s = Math.min(600, Math.max(5, parseInt(campo.value, 10) || 60));
   return s * 1000;
 }
 function desenhar() {
-  barra.value = (duracao - restanteMs) / duracao;
-  rotulo.textContent = Math.ceil(restanteMs / 1000) + 's';
+  if (!mostrador) return;
+  mostrador.barra.value = (duracao - restanteMs) / duracao;
+  mostrador.rotulo.textContent = Math.ceil(restanteMs / 1000) + 's';
 }
 function quadro() {
   restanteMs = Math.max(0, fim - Date.now());
@@ -344,24 +421,25 @@ function quadro() {
   if (restanteMs <= 0) { terminar(); return; }
   raf = requestAnimationFrame(quadro);
 }
-function iniciarTimer() {
+function iniciarTimer(chave, m) {
+  trocarMostrador(chave, m);
   cancelAnimationFrame(raf);
   duracao = duracaoCampo();
   restanteMs = duracao;
   fim = Date.now() + duracao;
   rodando = true;
-  status.textContent = 'Descansando…';
+  setStatus('Descansando…');
   quadro();
 }
 function pausar() {
   if (rodando) {
     cancelAnimationFrame(raf);
     rodando = false;
-    status.textContent = 'Pausado.';
+    setStatus('Pausado.');
   } else if (restanteMs > 0 && restanteMs < duracao) {
     fim = Date.now() + restanteMs;
     rodando = true;
-    status.textContent = 'Descansando…';
+    setStatus('Descansando…');
     quadro();
   }
 }
@@ -371,11 +449,11 @@ function zerar() {
   duracao = duracaoCampo();
   restanteMs = duracao;
   desenhar();
-  status.textContent = 'Pronto para descansar.';
+  setStatus('Pronto para descansar.');
 }
 function terminar() {
   rodando = false;
-  status.textContent = 'Descanso finalizado! Próxima série ';
+  setStatus('Descanso finalizado! Próxima série ');
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -385,9 +463,6 @@ function terminar() {
   } catch (e) {}
 }
 campo.onchange = () => { if (!rodando) zerar(); };
-document.getElementById('btnIniciar').onclick = iniciarTimer;
-document.getElementById('btnPausar').onclick = pausar;
-document.getElementById('btnZerar').onclick = zerar;
  
 renderTudo();
 zerar();
