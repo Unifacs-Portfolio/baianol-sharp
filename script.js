@@ -1,30 +1,24 @@
 // Estamos usando: const | let | if | else | function | return | try | catch
 
+const telaInicio = document.getElementById('tela-inicio');
+const telaTreinos = document.getElementById('tela-treinos');
 
-document.addEventListener('DOMContentLoaded', () => {
-  const btnOrganizar = document.getElementById('btn-avancar');
+function aplicarTela() {
+  const noTreinos = location.hash === '#treinos';
+  telaInicio.hidden = noTreinos;
+  telaTreinos.hidden = !noTreinos;
+  window.scrollTo(0, 0);
+}
 
-  btnOrganizar.addEventListener('click', () => {
-    document.getElementById('area-treinos').scrollIntoView({ behavior: 'smooth' });
-  });
+document.getElementById('btn-avancar').addEventListener('click', () => {
+  location.hash = 'treinos';
+});
+document.getElementById('btn-voltar').addEventListener('click', () => {
+  location.hash = 'inicio';
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  const hoje = new Date().getDay();
-
-  const cardsDias = document.querySelectorAll('.day-card');
-
-  cardsDias.forEach(card => {
-    const diaCard = parseInt(card.getAttribute('data-dia'));
-
-    if (diaCard === hoje) {
-      card.classList.add('active');
-    } else {
-      card.classList.remove('active');
-    }
-  });
-});
-
+window.addEventListener('hashchange', aplicarTela);
+aplicarTela();
 
 //AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
@@ -296,10 +290,8 @@ document.getElementById('btnApagarTreino').onclick = () => {
   }
   gravar('gs-treino-' + SEMANA, override);
   gravar('gs-concl-' + SEMANA, concluidos);
-
+  renderTudo();
 };
-
-function renderTudo() { renderDias(); renderTreino(); }
 
 /* ======= resumo da semana ======= */
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
