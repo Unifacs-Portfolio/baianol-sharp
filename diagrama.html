@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Baianol# - Árvore Sintática (AST)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #fafafa; color: #1f2937; }
+        h1 { font-size: 20px; margin: 0 0 16px; }
+        .diagrama { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; overflow: auto; }
+        details { margin-top: 16px; }
+        details pre { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>Árvore Sintática Abstrata (AST) - Baianol#</h1>
+
+    <div class="diagrama">
+        <pre class="mermaid">
+flowchart TD
+    n0{{"programa"}}:::raiz
+    n1["meu_rei calcularIdade(idade)"]:::comando
+    n2[["bloco"]]:::bloco
+    n1 --&gt;|"corpo"| n2
+    n3["oxente (se)"]:::comando
+    n4(("#gt;=")):::operador
+    n5(["id: idade"]):::valor
+    n4 --&gt;|"esq"| n5
+    n6(["número: 18"]):::valor
+    n4 --&gt;|"dir"| n6
+    n3 --&gt;|"condição"| n4
+    n7[["bloco"]]:::bloco
+    n3 --&gt;|"então"| n7
+    n8["tome (retorno)"]:::comando
+    n9(["texto: #quot;Pode entrar, meu rei!#quot;"]):::valor
+    n8 --&gt;|"valor"| n9
+    n7 --&gt; n8
+    n10[["bloco"]]:::bloco
+    n3 --&gt;|"vixe (senão)"| n10
+    n11["tome (retorno)"]:::comando
+    n12(["texto: #quot;Ainda não, pivete!#quot;"]):::valor
+    n11 --&gt;|"valor"| n12
+    n10 --&gt; n11
+    n2 --&gt; n3
+    n0 --&gt; n1
+
+    classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff
+    classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef bloco fill:#f3f4f6,stroke:#6b7280,color:#374151
+    classDef operador fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef valor fill:#dcfce7,stroke:#16a34a,color:#14532d
+        </pre>
+    </div>
+
+    <details>
+        <summary>Ver código Mermaid</summary>
+        <pre>flowchart TD
+    n0{{"programa"}}:::raiz
+    n1["meu_rei calcularIdade(idade)"]:::comando
+    n2[["bloco"]]:::bloco
+    n1 --&gt;|"corpo"| n2
+    n3["oxente (se)"]:::comando
+    n4(("#gt;=")):::operador
+    n5(["id: idade"]):::valor
+    n4 --&gt;|"esq"| n5
+    n6(["número: 18"]):::valor
+    n4 --&gt;|"dir"| n6
+    n3 --&gt;|"condição"| n4
+    n7[["bloco"]]:::bloco
+    n3 --&gt;|"então"| n7
+    n8["tome (retorno)"]:::comando
+    n9(["texto: #quot;Pode entrar, meu rei!#quot;"]):::valor
+    n8 --&gt;|"valor"| n9
+    n7 --&gt; n8
+    n10[["bloco"]]:::bloco
+    n3 --&gt;|"vixe (senão)"| n10
+    n11["tome (retorno)"]:::comando
+    n12(["texto: #quot;Ainda não, pivete!#quot;"]):::valor
+    n11 --&gt;|"valor"| n12
+    n10 --&gt; n11
+    n2 --&gt; n3
+    n0 --&gt; n1
+
+    classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff
+    classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef bloco fill:#f3f4f6,stroke:#6b7280,color:#374151
+    classDef operador fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef valor fill:#dcfce7,stroke:#16a34a,color:#14532d</pre>
+    </details>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+        mermaid.initialize({ startOnLoad: true, securityLevel: 'loose' })
+    </script>
+</body>
+</html>

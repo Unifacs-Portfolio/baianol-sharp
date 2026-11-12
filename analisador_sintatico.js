@@ -391,3 +391,215 @@ export function analisadorSintatico(tokens) {
     }
 
 }
+
+
+// ==========================================
+// Conversão da AST para Diagrama Mermaid
+// ==========================================
+
+/**
+ * Converte a AST gerada pelo analisadorSintatico() para um diagrama Mermaid (flowchart).
+ *
+ * PASSO A PASSO DO QUE A FUNÇÃO FAZ:
+ *
+ *  Passo 1 - Começa o texto do diagrama com "flowchart TD" (árvore de cima para baixo).
+ *  Passo 2 - Percorre a AST recursivamente, a partir do nó "programa" (busca em profundidade).
+ *  Passo 3 - Cada nó visitado ganha um ID único (n0, n1, n2...), porque o Mermaid
+ *            precisa de IDs sem repetição. Nomes de variáveis repetidos não podem virar ID.
+ *  Passo 4 - Monta o rótulo do nó de acordo com o tipo (ex.: "bote idade", "operador: >=")
+ *            e escolhe um formato visual (retângulo = comando, círculo = operador, etc.).
+ *  Passo 5 - Liga o nó pai ao nó filho com uma seta "-->", colocando na seta o papel
+ *            daquele filho (ex.: |condição|, |então|, |senão|, |esq|, |dir|).
+ *  Passo 6 - Listas de comandos (corpo de função, de if, de laço) viram um nó "bloco",
+ *            e cada comando do bloco vira filho dele, na ordem em que aparece no código.
+ *  Passo 7 - Escapa caracteres especiais (aspas, <, >, &, #) para não quebrar a sintaxe do Mermaid.
+ *  Passo 8 - No final, adiciona as classes de cor (classDef) e junta tudo numa string só.
+ *
+ * O resultado pode ser colado em https://mermaid.live, num bloco ```mermaid do GitHub/README
+ * ou em qualquer ferramenta que renderize Mermaid.
+ *
+ * @param {NoAST} ast A raiz "programa" devolvida pelo analisadorSintatico().
+ * @returns {string} O código do diagrama no formato Mermaid.
+ */
+export function astParaMermaid(ast) {
+    // Passo 1: cabeçalho do diagrama
+    const linhas = ['flowchart TD']
+    let contador = 0
+
+    // Passo 3: gera um ID único para cada nó do diagrama
+    function novoId() {
+        const id = `n${contador}`
+        contador = contador + 1
+        return id
+    }
+
+    // Passo 7: troca caracteres que o Mermaid interpretaria como sintaxe por entidades
+    function escapar(texto) {
+        return String(texto)
+            .replace(/#/g, '#35;')
+            .replace(/"/g, '#quot;')
+            .replace(/&/g, '#amp;')
+            .replace(/</g, '#lt;')
+            .replace(/>/g, '#gt;')
+    }
+
+    // Passo 4: formato visual de cada categoria de nó
+    // [ ] retângulo, (( )) círculo, ([ ]) pílula, [[ ]] sub-rotina, {{ }} hexágono
+    const formatos = {
+        raiz: ['{{', '}}'],
+        comando: ['[', ']'],
+        bloco: ['[[', ']]'],
+        operador: ['((', '))'],
+        valor: ['([', '])']
+    }
+
+    // Cria a linha de declaração do nó: n0["rótulo"]:::classe
+    function criarNo(rotulo, categoria) {
+        const id = novoId()
+        const [abre, fecha] = formatos[categoria]
+        linhas.push(`    ${id}${abre}"${escapar(rotulo)}"${fecha}:::${categoria}`)
+        return id
+    }
+
+    // Passo 5: liga pai -> filho, com rótulo opcional na seta
+    function ligar(idPai, idFilho, rotuloSeta) {
+        if (rotuloSeta) {
+            linhas.push(`    ${idPai} -->|"${escapar(rotuloSeta)}"| ${idFilho}`)
+        } else {
+            linhas.push(`    ${idPai} --> ${idFilho}`)
+        }
+    }
+
+    // Passo 6: transforma uma lista de comandos em um nó "bloco" com os comandos como filhos
+    function visitarBloco(comandos, idPai, rotuloSeta) {
+        const idBloco = criarNo('bloco', 'bloco')
+        ligar(idPai, idBloco, rotuloSeta)
+
+        if (comandos.length === 0) {
+            const idVazio = criarNo('vazio', 'valor')
+            ligar(idBloco, idVazio)
+        }
+        for (const comando of comandos) {
+            ligar(idBloco, visitar(comando))
+        }
+        return idBloco
+    }
+
+    // Passo 2: visita um nó da AST, cria o nó no diagrama e visita os filhos.
+    // Devolve o ID criado para que o pai consiga desenhar a seta até ele.
+    function visitar(no) {
+        switch (no.tipo) {
+            case 'programa': {
+                const id = criarNo('programa', 'raiz')
+                for (const comando of no.comandos) {
+                    ligar(id, visitar(comando))
+                }
+                return id
+            }
+
+            case 'declaracao_funcao': {
+                const id = criarNo(`meu_rei ${no.nome}(${no.parametros.join(', ')})`, 'comando')
+                visitarBloco(no.corpo, id, 'corpo')
+                return id
+            }
+
+            case 'condicional': {
+                const id = criarNo('oxente (se)', 'comando')
+                ligar(id, visitar(no.condicao), 'condição')
+                visitarBloco(no.corpo, id, 'então')
+                if (no.senao) {
+                    visitarBloco(no.senao, id, 'vixe (senão)')
+                }
+                return id
+            }
+
+            case 'repeticao': {
+                const id = criarNo('pense (enquanto)', 'comando')
+                ligar(id, visitar(no.condicao), 'condição')
+                visitarBloco(no.corpo, id, 'corpo')
+                return id
+            }
+
+            case 'retorno': {
+                const id = criarNo('tome (retorno)', 'comando')
+                ligar(id, visitar(no.valor), 'valor')
+                return id
+            }
+
+            case 'declaracao_variavel': {
+                const id = criarNo(`bote ${no.nome}`, 'comando')
+                ligar(id, visitar(no.valor), 'valor')
+                return id
+            }
+
+            case 'atribuicao': {
+                const id = criarNo(`${no.nome} =`, 'comando')
+                ligar(id, visitar(no.valor), 'valor')
+                return id
+            }
+
+            case 'saida': {
+                const id = criarNo('se_ligue (saída)', 'comando')
+                ligar(id, visitar(no.valor), 'valor')
+                return id
+            }
+
+            case 'erro': {
+                const id = criarNo('deu_ruim (erro)', 'comando')
+                ligar(id, visitar(no.mensagem), 'mensagem')
+                return id
+            }
+
+            case 'chamada_funcao': {
+                const id = criarNo(`chamada: ${no.nome}()`, 'comando')
+                no.argumentos.forEach((argumento, indice) => {
+                    ligar(id, visitar(argumento), `arg ${indice + 1}`)
+                })
+                return id
+            }
+
+            case 'expressao_binaria': {
+                const id = criarNo(no.operador, 'operador')
+                ligar(id, visitar(no.esquerda), 'esq')
+                ligar(id, visitar(no.direita), 'dir')
+                return id
+            }
+
+            case 'literal_numero':
+                return criarNo(`número: ${no.valor}`, 'valor')
+
+            case 'literal_texto':
+                return criarNo(`texto: "${no.valor}"`, 'valor')
+
+            case 'identificador':
+                return criarNo(`id: ${no.nome}`, 'valor')
+
+            // Nó que ainda não tem regra própria (ex.: se a gramática crescer):
+            // mostra o tipo e visita qualquer propriedade que seja nó ou lista de nós.
+            default: {
+                const id = criarNo(no.tipo || 'desconhecido', 'comando')
+                for (const [chave, valor] of Object.entries(no)) {
+                    if (Array.isArray(valor) && valor.some(item => item && item.tipo)) {
+                        visitarBloco(valor, id, chave)
+                    } else if (valor && typeof valor === 'object' && valor.tipo) {
+                        ligar(id, visitar(valor), chave)
+                    }
+                }
+                return id
+            }
+        }
+    }
+
+    visitar(ast)
+
+    // Passo 8: cores de cada categoria e montagem da string final
+    linhas.push('')
+    linhas.push('    classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff')
+    linhas.push('    classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a')
+    linhas.push('    classDef bloco fill:#f3f4f6,stroke:#6b7280,color:#374151')
+    linhas.push('    classDef operador fill:#fef3c7,stroke:#d97706,color:#78350f')
+    linhas.push('    classDef valor fill:#dcfce7,stroke:#16a34a,color:#14532d')
+
+    return linhas.join('\n')
+}
+ 
