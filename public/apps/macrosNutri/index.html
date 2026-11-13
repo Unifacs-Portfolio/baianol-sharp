@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Macronutrientes — Baianol</title>
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#f3f6f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a171b" media="(prefers-color-scheme: dark)">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/ds.css">
+    <link rel="stylesheet" href="calc.css">
+    <script src="../../assets/js/ds.js"></script>
+</head>
+<body data-app="macros">
+    <header class="ds-bar">
+        <a class="ds-back" href="../../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            Voltar ao menu inicial
+        </a>
+        <span class="ds-title">Calculadora de Macronutrientes</span>
+        <button class="ds-theme" type="button" data-theme-toggle aria-label="Mudar para o tema escuro" aria-pressed="false">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        </button>
+    </header>
+
+    <main class="calc card stagger">
+        <h1>Calculadora de Macronutrientes</h1>
+        <p class="subtitle">Vamos personalizar sua meta de nutrição.</p>
+
+        <ol class="stepper" aria-label="Etapas">
+            <li data-label="Medidas"></li>
+            <li data-label="Objetivo"></li>
+            <li data-label="Resultado"></li>
+        </ol>
+
+        <div id="step-1" class="step active">
+            <div class="form-group">
+                <label for="height">Qual é a sua altura? (cm)</label>
+                <input id="height" type="number" min="100" max="250" inputmode="numeric" placeholder="Ex.: 170" />
+            </div>
+
+            <div class="form-group">
+                <label for="weight">Qual é o seu peso? (kg)</label>
+                <input id="weight" type="number" min="20" max="300" step="0.1" inputmode="decimal" placeholder="Ex.: 70" />
+            </div>
+
+            <div class="button-row">
+                <button id="continue-btn" class="btn-primary" type="button">Continuar</button>
+            </div>
+        </div>
+
+        <div id="step-2" class="step">
+            <div class="form-group">
+                <label for="goal">Qual é o seu objetivo?</label>
+                <select id="goal">
+                    <option value="">Selecione</option>
+                    <option value="perda">Perda de peso</option>
+                    <option value="manutencao">Manutenção de peso</option>
+                    <option value="ganho">Ganho de peso</option>
+                </select>
+            </div>
+
+            <div class="button-row">
+                <button id="calculate-btn" class="btn-primary" type="button">Calcular</button>
+            </div>
+        </div>
+
+        <div id="error-message" class="error msg-error" aria-live="polite"></div>
+
+        <section id="result" class="result" aria-live="polite">
+            <h2>Seu plano diário</h2>
+            <ul class="macro-list">
+                <li><span>Proteínas</span> <span id="protein-value" class="highlight">0 g</span></li>
+                <li><span>Carboidratos</span> <span id="carb-value" class="highlight">0 g</span></li>
+                <li><span>Gorduras</span> <span id="fat-value" class="highlight">0 g</span></li>
+                <li><span>Água</span> <span id="water-value" class="highlight">0 L</span></li>
+            </ul>
+            <p id="summary-text"></p>
+            <button id="send-btn" class="btn-primary btn-block" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                <span>Enviar para o Bora Fit</span>
+            </button>
+            <p id="send-status" class="save-status" role="status"></p>
+            <!-- Mantidos (ocultos) só porque o MacroCalculator.js original procura por eles; o export JSON foi desativado. -->
+            <button id="save-btn" type="button" hidden>Exportar JSON</button>
+            <p id="save-status" hidden></p>
+        </section>
+    </main>
+
+    <script src="MacroCalculator.js"></script>
+    <script src="calc-ui.js"></script>
+    <script src="calc-send.js"></script>
+</body>
+</html>

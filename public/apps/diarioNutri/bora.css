@@ -1,0 +1,156 @@
+/* App 2 — Bora Fit (Diário Nutricional). Tokens e controles vêm do ds.css. */
+.app-shell { width: min(1120px, 100% - 2.5rem); margin: 0 auto; }
+@keyframes fadein { from { opacity: 0; } }
+
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
+.brand { display: inline-flex; align-items: center; gap: .7rem; color: inherit; text-decoration: none; }
+.brand-mark { width: 44px; height: 44px; color: var(--accent); transition: transform .6s var(--spring); }
+.brand:hover .brand-mark { transform: rotate(60deg); }
+.brand-copy { display: grid; line-height: 1.15; }
+.brand-copy strong { font: 700 1.35rem var(--font-display); letter-spacing: -.03em; }
+.brand-copy span { color: var(--ink-2); font-size: .85rem; }
+.topbar-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.button-dark { background: var(--ink); border-color: transparent; color: var(--bg); }
+.button-dark:hover { background: var(--ink); border-color: transparent; filter: brightness(1.15); }
+
+.page-content { padding: 1rem 0 1rem; }
+.welcome-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+.welcome-row h1 { font-size: clamp(1.9rem, 4.4vw, 2.9rem); }
+.welcome-row em { font-style: normal; }
+.welcome-subtitle { margin-top: .6rem; color: var(--ink-2); }
+.eyebrow { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; color: var(--ink-2); font-size: .8rem; font-weight: 700; letter-spacing: .05em; }
+.sun-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--sol); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sol) 30%, transparent); }
+.date-chip { display: inline-flex; align-items: center; gap: .6rem; padding: .55rem .95rem; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: .9rem; }
+.date-chip svg, .storage-note svg, .entry-icon svg, .empty-bowl svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.date-chip svg { width: 18px; height: 18px; }
+.date-chip time::first-letter { text-transform: uppercase; }
+
+.toast { margin: 0 0 1.25rem; padding: .8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-1); font-weight: 600; }
+.toast.toast-error { border-left-color: var(--err); }
+.toast:not([hidden]) { animation: pop .4s var(--spring) both; }
+
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 1.5rem; align-items: start; }
+.primary-column, .side-column { display: grid; gap: 1.5rem; min-width: 0; }
+.side-column { position: sticky; top: 5rem; }
+
+/* Cartões */
+.macro-card, .chart-card, .entry-card, .diary-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.chart-card, .entry-card, .diary-card { padding: 1.5rem; }
+
+/* Hero de calorias: superfície de marca, igual nos dois temas */
+.calorie-card { position: relative; overflow: hidden; padding: 1.75rem; border-radius: var(--r-lg); color: #fff; background: linear-gradient(125deg, #11606c, #0a3b44); box-shadow: var(--shadow-2); }
+.calorie-card > *:not(.card-sunburst) { position: relative; }
+.card-sunburst { position: absolute; top: -90px; right: -90px; width: 300px; height: 300px; border-radius: 50%; pointer-events: none; background: repeating-radial-gradient(circle, transparent 0 24px, rgba(255, 255, 255, .07) 24px 25px); }
+.calorie-card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.card-kicker { color: rgba(255, 255, 255, .75); font-size: .8rem; font-weight: 700; letter-spacing: .05em; }
+.calorie-number-line { display: flex; align-items: baseline; gap: .5rem; margin-top: .25rem; }
+.calorie-number-line strong { font: 700 clamp(2.8rem, 8vw, 4rem)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.calorie-number-line span { color: #ffd98a; font-weight: 600; }
+.calorie-goal { margin-top: .4rem; color: rgba(255, 255, 255, .8); }
+.calorie-goal strong { color: #fff; }
+.calorie-donut-wrap { position: relative; flex: none; width: 132px; height: 132px; }
+.donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-center strong { font: 700 1.5rem/1 var(--font-display); }
+.donut-center span { margin-top: .2rem; color: rgba(255, 255, 255, .75); font-size: .75rem; }
+.calorie-progress-track { height: .6rem; margin-top: 1.4rem; border-radius: 99px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.calorie-progress-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #f6b84a, #ffe29a); transition: width .8s var(--ease); }
+.calorie-progress-fill.is-over { background: linear-gradient(90deg, #ff8f6b, #ffc0a9); }
+.calorie-card-bottom { display: flex; justify-content: space-between; align-items: baseline; margin-top: .8rem; color: rgba(255, 255, 255, .8); }
+.calorie-card-bottom strong { color: #fff; font-size: 1.05rem; }
+.calorie-card-bottom strong.is-over { color: #ffc0a9; }
+
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.section-note, .chart-legend { color: var(--ink-2); font-size: .85rem; }
+.macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.macro-protein { --m: #de7954; } .macro-carbs { --m: #f1ae48; } .macro-fat { --m: #578b9a; }
+.macro-card { padding: 1.15rem; transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .25s; }
+.macro-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); border-color: var(--m); }
+.macro-card-top { display: flex; align-items: center; gap: .6rem; }
+.macro-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; background: color-mix(in srgb, var(--m) 24%, var(--surface)); font: 700 .9rem var(--font-display); }
+.macro-label { color: var(--ink-2); font-weight: 600; font-size: .9rem; }
+.macro-values { display: flex; align-items: baseline; gap: .35rem; margin-top: .85rem; color: var(--ink-2); font-size: .9rem; }
+.macro-values strong { color: var(--ink); font: 700 1.6rem/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.macro-track { height: .5rem; margin-top: .8rem; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.macro-fill { width: 0; height: 100%; border-radius: inherit; background: var(--m); transition: width .8s var(--ease); }
+.macro-fill.is-over { background: var(--err); }
+.macro-remaining { margin-top: .6rem; color: var(--ink-2); font-size: .85rem; }
+
+.chart-legend { display: inline-flex; align-items: center; gap: .4rem; }
+.chart-legend i { width: .7rem; height: .7rem; border-radius: 3px; background: var(--dende); }
+.chart-legend i.legend-goal { margin-left: .6rem; background: var(--line); }
+.macro-chart-wrap { position: relative; height: 190px; }
+
+/* Registro */
+.entry-heading { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.1rem; }
+.entry-icon { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+.entry-icon svg { width: 20px; height: 20px; }
+.entry-form { display: grid; gap: .5rem; }
+.entry-form select, .entry-form input, .full-field input, .goal-fields input { width: 100%; }
+.input-with-unit { position: relative; }
+.input-with-unit input { padding-right: 4.8rem; }
+.input-with-unit span { position: absolute; top: 50%; right: .9rem; color: var(--ink-2); font-size: .85rem; transform: translateY(-50%); pointer-events: none; }
+.submit-entry { min-height: 3rem; margin-top: .6rem; }
+.entry-footnote { margin-top: .9rem; color: var(--ink-2); font-size: .85rem; }
+
+.diary-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.count-badge { padding: .3rem .7rem; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.food-list { display: grid; gap: .6rem; max-height: 26rem; padding: 1rem 2px 2px 0; overflow-y: auto; scrollbar-width: thin; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 9rem; padding: 1.2rem; border: 1px dashed var(--line); border-radius: var(--r-md); color: var(--ink-2); text-align: center; }
+.empty-bowl { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.empty-bowl svg { width: 20px; height: 20px; }
+.empty-state strong { color: var(--ink); font: 650 1.05rem var(--font-display); }
+.food-entry { display: flex; justify-content: space-between; gap: .6rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); animation: pop .35s var(--ease) both; transition: border-color .2s, transform .25s var(--ease); }
+.food-entry:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateX(3px); }
+.food-entry-copy { flex: 1; min-width: 0; }
+.food-entry-top { display: flex; justify-content: space-between; gap: .5rem; }
+.food-entry-name { overflow: hidden; font-size: .95rem; text-overflow: ellipsis; white-space: nowrap; }
+.food-entry-grams { color: var(--ink-2); font-size: .85rem; font-weight: 600; }
+.food-entry-nutrients { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin-top: .35rem; color: var(--ink-2); font-size: .82rem; }
+.remove-entry { flex: none; width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-2); }
+.remove-entry:hover { background: color-mix(in srgb, var(--err) 14%, var(--surface)); border-color: transparent; color: var(--err); box-shadow: none; }
+.storage-note { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .85rem; }
+.storage-note svg { width: 15px; height: 15px; flex: none; }
+.page-footer { padding: 2rem 0 2.5rem; color: var(--ink-2); font-size: .85rem; text-align: center; }
+
+/* Diálogos */
+.app-dialog { width: min(480px, 100% - 2rem); max-height: calc(100% - 2rem); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); }
+.app-dialog[open] { animation: pop .38s var(--spring) both; }
+.app-dialog::backdrop { background: rgba(5, 15, 18, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fadein .3s both; }
+.dialog-card { padding: 1.6rem; }
+.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.icon-button { width: 2.25rem; height: 2.25rem; min-height: 0; padding: 0; border-radius: var(--r-sm); font-size: 1.4rem; line-height: 1; }
+.dialog-intro { margin: .7rem 0 1.2rem; color: var(--ink-2); }
+.goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.goal-fields label, .full-field { position: relative; display: grid; gap: .4rem; }
+.full-field { margin-bottom: .9rem; }
+.goal-fields input { padding-right: 3.4rem; }
+.goal-fields label > span { position: absolute; right: .9rem; bottom: .85rem; color: var(--ink-2); font-size: .8rem; font-weight: 500; pointer-events: none; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+
+@media (max-width: 960px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .side-column { position: static; }
+}
+@media (max-width: 640px) {
+  .app-shell { width: min(1120px, 100% - 2rem); }
+  .macro-grid { grid-template-columns: 1fr; }
+  .calorie-card { padding: 1.35rem; }
+  .calorie-donut-wrap { width: 104px; height: 104px; }
+  .goal-fields { grid-template-columns: 1fr; }
+}
+
+/* Metas sugeridas pela Calculadora */
+.import-card { margin: 0 0 1.5rem; padding: 1.4rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-lg); background: var(--accent-soft); box-shadow: var(--shadow-1); animation: pop .5s var(--spring) both; transition: opacity .25s, transform .25s var(--ease); }
+.import-card.leaving { opacity: 0; transform: translateY(-8px) scale(.98); }
+.import-card h2 { font-size: 1.3rem; }
+.import-card > p { margin-top: .35rem; color: var(--ink-2); }
+.import-card dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 1rem 0 .8rem; }
+.import-card dl div { display: grid; gap: .1rem; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.import-card dt { color: var(--ink-2); font-size: .85rem; font-weight: 600; }
+.import-card dd { margin: 0; font: 700 1.25rem var(--font-display); font-variant-numeric: tabular-nums; }
+.import-card small { color: var(--ink-2); font-size: .8rem; }
+.import-card .import-note { margin: 0 0 1rem; font-size: .85rem; }
+.import-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+.metas-atualizadas .macro-card, .metas-atualizadas .calorie-card { animation: pulse-ok 1s var(--ease); }
+@keyframes pulse-ok { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); } }
+@media (max-width: 640px) { .import-card dl { grid-template-columns: 1fr 1fr; } }

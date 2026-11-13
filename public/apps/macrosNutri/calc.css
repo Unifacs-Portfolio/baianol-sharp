@@ -1,0 +1,51 @@
+/* App 1 — Calculadora de macros */
+.calc { width: min(580px, 100% - 2rem); margin: clamp(1.5rem, 5vw, 3.5rem) auto 4rem; }
+.calc h1 { font-size: clamp(1.9rem, 4.6vw, 2.6rem); }
+.calc .subtitle { margin: .6rem 0 1.75rem; color: var(--ink-2); }
+
+/* Etapas: o conteúdo é de fato uma sequência, então a numeração cabe aqui.
+   O estado vem das classes que o JS já alterna (.step.active / .result.visible). */
+.stepper { display: flex; gap: .5rem; margin: 0 0 1.75rem; padding: 0; list-style: none; counter-reset: etapa; }
+.stepper li { flex: 1; display: grid; gap: .45rem; counter-increment: etapa; color: var(--ink-2); font-size: .85rem; font-weight: 600; transition: color .3s; }
+.stepper li::before { content: ""; height: 6px; border-radius: 9px; background: var(--surface-2); transition: background-color .5s var(--ease); }
+.stepper li::after { content: counter(etapa) ". " attr(data-label); }
+.stepper li:nth-child(1) { color: var(--ink); }
+.stepper li:nth-child(1)::before { background: var(--accent); }
+.calc:has(#step-2.active) .stepper li:nth-child(2),
+.calc:has(#result.visible) .stepper li { color: var(--ink); }
+.calc:has(#step-2.active) .stepper li:nth-child(2)::before,
+.calc:has(#result.visible) .stepper li::before { background: var(--accent); }
+
+.step { display: none; }
+.step.active { display: block; animation: rise .5s var(--ease) both; }
+.form-group { display: grid; gap: .5rem; margin-bottom: 1.15rem; }
+.form-group input, .form-group select { width: 100%; }
+.button-row { margin-top: 1.5rem; }
+.button-row button { width: 100%; min-height: 3.1rem; font-size: 1rem; }
+
+.error { display: none; margin-top: 1rem; }
+.error.visible { display: block; animation: shake .4s var(--ease); }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+
+/* Resultado */
+.result { display: none; margin-top: 1.75rem; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: var(--r-md); background: var(--accent-soft); }
+.result.visible { display: block; animation: pop .55s var(--spring) both; }
+.result h2 { margin-bottom: 1rem; }
+.macro-list { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 0 0 1.1rem; padding: 0; list-style: none; }
+.macro-list li { display: flex; flex-direction: column; gap: .15rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: .9rem; }
+.result.visible .macro-list li { animation: rise .5s var(--ease) both; }
+.result.visible .macro-list li:nth-child(2) { animation-delay: .08s; }
+.result.visible .macro-list li:nth-child(3) { animation-delay: .16s; }
+.result.visible .macro-list li:nth-child(4) { animation-delay: .24s; }
+.highlight { color: var(--accent); font: 700 clamp(1.6rem, 5vw, 2.1rem)/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#summary-text { margin-bottom: 1.1rem; color: var(--ink-2); }
+.save-status { margin-top: .75rem; color: var(--ok); font-weight: 600; text-align: center; animation: pop .4s var(--ease); }
+.save-status:empty { display: none; }
+
+/* Envio para o Bora Fit: os cartões "voam" e a página segue */
+#send-btn.is-sent { background: var(--ok); color: #fff; }
+.result.sending .macro-list li { animation: fly .6s var(--ease) both !important; }
+.result.sending .macro-list li:nth-child(2) { animation-delay: .06s !important; }
+.result.sending .macro-list li:nth-child(3) { animation-delay: .12s !important; }
+.result.sending .macro-list li:nth-child(4) { animation-delay: .18s !important; }
+@keyframes fly { 60% { opacity: 1; } to { opacity: 0; transform: translate(60px, -90px) scale(.5) rotate(6deg); } }

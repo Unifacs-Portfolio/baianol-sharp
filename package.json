@@ -1,0 +1,12 @@
+{
+  "name": "bora-fit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Diário nutricional responsivo com identidade baiana leve.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

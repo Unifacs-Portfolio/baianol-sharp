@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Baianol — Design System
+   Tokens → base → shell → componentes → movimento.
+   Cada app define só o seu acento via [data-app]; o resto é compartilhado.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  /* Tema claro — "Dia" */
+  --bg: #f3f6f5;
+  --surface: #ffffff;
+  --surface-2: #e8efee;
+  --ink: #10282e;
+  --ink-2: #4a6269;
+  --line: #d3dfde;
+
+  /* As três fitas (um acento por app) */
+  --mar: #0f7c8f;
+  --dende: #c24a06;
+  --hibisco: #c8264f;
+  --sol: #f2b01e;
+  --ok: #1b8a57;
+  --err: #c8264f;
+  --on-accent: #ffffff;
+
+  --shadow-1: 0 1px 2px rgba(16, 40, 46, .06), 0 6px 16px -4px rgba(16, 40, 46, .08);
+  --shadow-2: 0 2px 4px rgba(16, 40, 46, .05), 0 24px 48px -12px rgba(16, 40, 46, .22);
+
+  /* Raios com hierarquia: controle < painel < card */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 24px;
+
+  --ease: cubic-bezier(.22, .9, .3, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  --accent: var(--mar);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color-scheme: light;
+}
+
+/* Tema escuro — "Noite" */
+:root[data-theme="dark"] {
+  --bg: #0a171b;
+  --surface: #112429;
+  --surface-2: #0d1e22;
+  --ink: #e7f0ef;
+  --ink-2: #97b1b5;
+  --line: #23454d;
+
+  --mar: #43c6d8;
+  --dende: #ff8f45;
+  --hibisco: #ff7094;
+  --sol: #f6c14a;
+  --ok: #4fd08e;
+  --err: #ff7094;
+  --on-accent: #08161a;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 16px -4px rgba(0, 0, 0, .35);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, .3), 0 24px 48px -12px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+[data-app="macros"] { --accent: var(--mar); }
+[data-app="bora"] { --accent: var(--dende); }
+[data-app="gym"] { --accent: var(--hibisco); }
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 5.5vw, 3.5rem); font-weight: 700; letter-spacing: -.035em; }
+h2 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); font-weight: 650; }
+h3 { font-size: 1.1rem; font-weight: 650; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+
+/* ---------- 3. Shell: barra fixa com "Voltar" + tema ---------- */
+.ds-bar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 1rem;
+  padding: .6rem max(1.25rem, calc((100% - 1120px) / 2));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+  view-transition-name: ds-bar;
+}
+/* A "fita": linha de acento sob a barra, repetida em todas as páginas */
+.ds-bar::after {
+  content: ""; position: absolute; inset: auto 0 -1px 0; height: 3px;
+  background: var(--accent); transform-origin: left; animation: fita .8s var(--ease) both;
+}
+.hub .ds-bar::after { background: linear-gradient(90deg, var(--mar) 0 33.34%, var(--dende) 0 66.67%, var(--hibisco) 0); }
+.ds-back {
+  display: inline-flex; align-items: center; gap: .5rem; margin-left: -.75rem; padding: .5rem .75rem;
+  border-radius: var(--r-md); font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.ds-back:hover { background: var(--surface-2); color: var(--accent); }
+.ds-back svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+.ds-back:hover svg { transform: translateX(-4px); }
+.ds-title { flex: 1; text-align: center; color: var(--ink-2); font-size: .9rem; font-weight: 600; }
+.ds-brand { display: inline-flex; align-items: center; gap: .6rem; font: 700 1.2rem var(--font-display); letter-spacing: -.03em; text-decoration: none; }
+.ds-brand svg { width: 28px; height: 28px; }
+.ds-spacer { flex: 1; }
+.ds-theme { position: relative; width: 2.6rem; height: 2.6rem; min-height: 0; padding: 0; border-radius: 50%; margin-left: auto; }
+.ds-title + .ds-theme, .ds-spacer + .ds-theme { margin-left: 0; }
+.ds-theme svg { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s var(--spring), opacity .25s; }
+:root[data-theme="dark"] .ds-theme .i-sun { transform: rotate(90deg) scale(.3); opacity: 0; }
+:root:not([data-theme="dark"]) .ds-theme .i-moon { transform: rotate(-90deg) scale(.3); opacity: 0; }
+
+/* ---------- 4. Controles ---------- */
+button {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; padding: 0 1.1rem;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink);
+  font: 600 .95rem/1.2 var(--font-body); cursor: pointer;
+  transition: transform .2s var(--ease), background-color .25s, border-color .25s, box-shadow .25s, color .25s;
+}
+button:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: var(--shadow-1); }
+button:active { transform: translateY(0) scale(.97); box-shadow: none; }
+button:disabled { opacity: .55; cursor: progress; transform: none; }
+button svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn-primary, .button-primary, .bnt-primario { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+.btn-primary:hover, .button-primary:hover, .bnt-primario:hover { background: var(--accent); border-color: transparent; filter: brightness(1.08); box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 65%, transparent); }
+.btn-danger { color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, var(--line)); }
+.btn-block { width: 100%; }
+
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: ripple .6s var(--ease) forwards; }
+
+label { font-weight: 600; font-size: .9rem; }
+input, select {
+  font: inherit; min-height: 2.75rem; padding: 0 .9rem; max-width: 100%;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink);
+  transition: border-color .2s, box-shadow .25s, background-color .25s;
+}
+input::placeholder { color: color-mix(in srgb, var(--ink-2) 70%, transparent); }
+input:hover, select:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none;
+  width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; border: 2px solid var(--line); border-radius: 7px; cursor: pointer;
+  transition: background-color .2s, border-color .2s, transform .3s var(--spring);
+}
+input[type="checkbox"]::before {
+  content: ""; position: absolute; inset: 3px; background: var(--on-accent);
+  clip-path: polygon(14% 54%, 0 68%, 38% 100%, 100% 22%, 86% 8%, 38% 70%);
+  transform: scale(0); transition: transform .3s var(--spring);
+}
+input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+input[type="checkbox"]:checked::before { transform: scale(1); }
+input[type="checkbox"]:active { transform: scale(.85); }
+
+progress { appearance: none; -webkit-appearance: none; width: 100%; height: .6rem; border: 0; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+progress::-webkit-progress-bar { background: var(--surface-2); }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 99px; }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); padding: clamp(1.25rem, 3vw, 2rem); }
+.msg-error { padding: .7rem .9rem; border: 1px solid color-mix(in srgb, var(--err) 40%, var(--line)); border-radius: var(--r-md); background: color-mix(in srgb, var(--err) 10%, var(--surface)); color: var(--err); font-weight: 600; }
+
+/* ---------- 5. Movimento ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fita { from { transform: scaleX(0); } }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+@keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Entrada orquestrada: um único momento por página */
+.stagger > * { animation: rise .6s var(--ease) both; }
+.stagger > :nth-child(2) { animation-delay: .07s; }
+.stagger > :nth-child(3) { animation-delay: .14s; }
+.stagger > :nth-child(4) { animation-delay: .21s; }
+.stagger > :nth-child(5) { animation-delay: .28s; }
+.stagger > :nth-child(n+6) { animation-delay: .35s; }
+
+/* Transição entre páginas: View Transitions (cross-document) + fallback */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .22s var(--ease) both vt-out; }
+::view-transition-new(root) { animation: .38s var(--ease) both vt-in; }
+.no-vt body { animation: vt-in .4s var(--ease) both; }
+.no-vt.is-leaving body { opacity: 0; transform: scale(.985); transition: opacity .2s, transform .2s; }
+
+/* Troca de tema suave */
+.theme-anim, .theme-anim * { transition-property: background-color, color, border-color, box-shadow, fill, stroke !important; transition-duration: .35s !important; }
+
+@media (max-width: 640px) {
+  .ds-title { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

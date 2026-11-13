@@ -1,0 +1,55 @@
+/* Hub — menu inicial com as três aplicações */
+.hub-hero { position: relative; padding: clamp(3rem, 9vw, 6rem) 0 clamp(2rem, 5vw, 3.25rem); }
+.hub-hero h1 { max-width: 13ch; }
+.hub-hero p { max-width: 44ch; margin-top: 1.25rem; color: var(--ink-2); font-size: 1.15rem; }
+
+/* Fitas penduradas: o único elemento "de marca" da página */
+.fitas { position: absolute; top: 0; right: 0; display: flex; gap: 14px; pointer-events: none; }
+.fitas i {
+  display: block; width: 30px; transform-origin: top center;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  animation: sway 5.5s ease-in-out infinite alternate;
+}
+.fitas i:nth-child(1) { height: 150px; background: var(--mar); }
+.fitas i:nth-child(2) { height: 210px; background: var(--dende); animation-delay: -1.8s; animation-duration: 6.4s; }
+.fitas i:nth-child(3) { height: 120px; background: var(--hibisco); animation-delay: -3.2s; animation-duration: 5s; }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; padding-bottom: 4rem; }
+.app-card {
+  position: relative; display: flex; flex-direction: column; gap: .75rem; padding-bottom: 1.5rem; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  text-decoration: none;
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s;
+}
+.app-card:hover, .app-card:focus-visible { transform: translateY(-8px); box-shadow: var(--shadow-2); border-color: var(--accent); outline: none; }
+.app-card:focus-visible { box-shadow: var(--shadow-2), 0 0 0 3px var(--accent); }
+.app-card:active { transform: translateY(-3px) scale(.99); }
+.app-card .band {
+  height: 52px; background-color: var(--accent);
+  background-image: repeating-linear-gradient(135deg, transparent 0 9px, rgba(255, 255, 255, .22) 9px 18px);
+  background-size: 25.46px 25.46px; transition: background-position .9s var(--ease);
+}
+.app-card:hover .band { background-position: 76px 0; }
+.app-card .icon {
+  display: grid; place-items: center; width: 56px; height: 56px; margin: -28px 1.5rem 0;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--accent); box-shadow: var(--shadow-1);
+  transition: transform .5s var(--spring);
+}
+.app-card:hover .icon { transform: rotate(-7deg) scale(1.1); }
+.app-card .icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.app-card h2, .app-card p { margin-inline: 1.5rem; }
+.app-card p { color: var(--ink-2); font-size: .98rem; }
+.app-card .go { display: flex; align-items: center; gap: .5rem; margin: auto 1.5rem 0; padding-top: .75rem; color: var(--accent); font-weight: 700; }
+.app-card .go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.app-card:hover .go svg { transform: translateX(6px); }
+
+.hub-foot { padding: 0 0 2.5rem; color: var(--ink-2); font-size: .9rem; }
+
+@media (max-width: 900px) {
+  .apps { grid-template-columns: 1fr; }
+  .fitas { gap: 10px; right: 0; }
+  .fitas i { width: 22px; }
+  .fitas i:nth-child(1) { height: 90px; } .fitas i:nth-child(2) { height: 130px; } .fitas i:nth-child(3) { height: 70px; }
+  .hub-hero h1 { max-width: 11ch; }
+}
