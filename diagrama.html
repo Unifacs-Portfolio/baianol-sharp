@@ -42,6 +42,12 @@ flowchart TD
     n10 --&gt; n11
     n2 --&gt; n3
     n0 --&gt; n1
+    n13["se_ligue (saída)"]:::comando
+    n14["chamada: calcularIdade()"]:::comando
+    n15(["número: 20"]):::valor
+    n14 --&gt;|"arg 1"| n15
+    n13 --&gt;|"valor"| n14
+    n0 --&gt; n13
 
     classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff
     classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
@@ -79,6 +85,12 @@ flowchart TD
     n10 --&gt; n11
     n2 --&gt; n3
     n0 --&gt; n1
+    n13["se_ligue (saída)"]:::comando
+    n14["chamada: calcularIdade()"]:::comando
+    n15(["número: 20"]):::valor
+    n14 --&gt;|"arg 1"| n15
+    n13 --&gt;|"valor"| n14
+    n0 --&gt; n13
 
     classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff
     classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
