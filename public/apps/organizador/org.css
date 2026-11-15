@@ -29,7 +29,7 @@
 .sub-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin: 1.5rem 0 .75rem; font-size: 1rem; }
 .form-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 
-/* Escolha de categoria e exercício */
+/* Escolha de categoria e exercício e de erros */
 .picker { display: grid; gap: .85rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .chip { min-height: 0; padding: .45rem .85rem; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); font-size: .85rem; }
@@ -41,7 +41,7 @@
 .pick-mark { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; background: var(--surface-2); color: var(--accent); font-weight: 800; transition: transform .3s var(--spring), background-color .25s, color .25s; }
 .pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .pick[aria-pressed="true"] .pick-mark { background: var(--accent); color: var(--on-accent); transform: scale(1.1); }
-.manual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.manual {margin: 1.25rem 0 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
 .manual input { width: 100%; }
 
 /* Exercícios (montagem e sessão) */
@@ -181,6 +181,7 @@
   .chart.animate .line { stroke-dashoffset: 0; }
   .chart.animate .area, .chart.animate .dot { opacity: 1; }
 }
+/* O outro erro */
 .save-error { margin: 1.25rem 0 1rem; }
 
 .confirm-dialog { width: min(440px, calc(100% - 2rem)); padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); }

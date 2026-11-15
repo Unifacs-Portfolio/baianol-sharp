@@ -30,6 +30,6 @@
     btn.classList.add("is-sent");
     btn.querySelector("span").textContent = "Enviado! Abrindo o Bora Fit…";
     document.getElementById("result").classList.add("sending");
-    setTimeout(function () { location.href = "../bora-fit/index.html"; }, reduce ? 0 : 800);
+    setTimeout(function () { location.href = "../diarioNutri/index.html"; }, reduce ? 0 : 800);
   });
 })();
