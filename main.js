@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
-import { analisadorLexico } from './analisador_lexico.js'
-import { analisadorSintatico, astParaMermaid } from './analisador_sintatico.js'
-import { abrirDiagramaNoNavegador } from './visualizador_mermaid.js'
+import { analisadorLexico } from './Analisadores/analisador_lexico.js'
+import { analisadorSintatico, astParaMermaid } from './Analisadores/analisador_sintatico.js'
+import { abrirDiagramaNoNavegador } from './Diagrama/visualizador_mermaid.js'
 
 
 const filePath = new URL('./subdialeto_baianol.json', import.meta.url)
