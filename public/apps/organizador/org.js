@@ -10,98 +10,44 @@
   // Chave usada para guardar os dados no localStorage.
   const STORAGE_KEY = 'organizador-de-treino.data.v1';
 
-  // Dias da semana. Índice 0 = segunda. É o mesmo índice usado em data.schedule.
-  const DAYS = [
-    { short: 'Seg', name: 'Segunda-feira' },
-    { short: 'Ter', name: 'Terça-feira' },
-    { short: 'Qua', name: 'Quarta-feira' },
-    { short: 'Qui', name: 'Quinta-feira' },
-    { short: 'Sex', name: 'Sexta-feira' },
-    { short: 'Sáb', name: 'Sábado' },
-    { short: 'Dom', name: 'Domingo' },
-  ];
+  const templateContent = (id) => document.getElementById(id).content;
 
-  // Categorias de exercícios
-  const CATEGORIES = [
-    {
-      id: 'warmup', label: 'Aquecimento geral',
-      description: 'Cardio leve (esteira, bike, elíptico) para elevar a temperatura corporal (5 min).',
-      kind: 'cardio', durationSeconds: 300, speedKmh: 5,
-      exercises: [
-        { name: 'Esteira — caminhada leve', durationSeconds: 300, speedKmh: 4.5 },
-        { name: 'Bicicleta — ritmo leve', durationSeconds: 300, speedKmh: 3 },
-        { name: 'Elíptico — ritmo leve', durationSeconds: 300, speedKmh: 5 },
-      ],
-    },
-    {
-      id: 'mobility', label: 'Mobilidade articular + alongamento dinâmico',
-      description: 'Rotações de ombro, quadril e tornozelo; agachamento sem peso; balanços de perna (3–5 min).',
-      kind: 'strength', sets: 2, reps: 10,
-      exercises: [
-        { name: 'Rotações de ombro', sets: 2, reps: 10 },
-        { name: 'Rotações de quadril', sets: 2, reps: 10 },
-        { name: 'Rotações de tornozelo', sets: 2, reps: 10 },
-        { name: 'Agachamento sem peso', sets: 2, reps: 12 },
-        { name: 'Balanços de perna', sets: 2, reps: 10 },
-      ],
-    },
-    {
-      id: 'activation', label: 'Ativação específica',
-      description: '1–2 séries leves do primeiro exercício principal (2–3 min).',
-      kind: 'strength', sets: 2, reps: 10,
-      exercises: [
-        { name: 'Série leve do primeiro exercício', sets: 1, reps: 12, restSeconds: 45 },
-        { name: 'Ativação do exercício principal', sets: 2, reps: 10, restSeconds: 45 },
-      ],
-    },
-    {
-      id: 'upper-push', label: 'Membros superiores – empurrar',
-      description: 'Peito (supino, crucifixo), ombros (desenvolvimento, elevação lateral) e tríceps (3–4 exercícios).',
-      kind: 'strength', sets: 3, reps: 10,
-      exercises: [
-        { name: 'Supino reto' }, { name: 'Supino inclinado' }, { name: 'Crucifixo com halteres' },
-        { name: 'Desenvolvimento de ombros' }, { name: 'Elevação lateral' }, { name: 'Tríceps na polia' },
-      ],
-    },
-    {
-      id: 'upper-pull', label: 'Membros superiores – puxar',
-      description: 'Costas (puxada, remada) e bíceps (rosca direta, martelo) (3–4 exercícios).',
-      kind: 'strength', sets: 3, reps: 10,
-      exercises: [
-        { name: 'Puxada frontal' }, { name: 'Remada baixa' }, { name: 'Remada curvada' },
-        { name: 'Rosca direta' }, { name: 'Rosca martelo' },
-      ],
-    },
-    {
-      id: 'lower', label: 'Membros inferiores',
-      description: 'Quadríceps, posteriores, glúteos e panturrilha (4–5 exercícios).',
-      kind: 'strength', sets: 3, reps: 10,
-      exercises: [
-        { name: 'Agachamento livre' }, { name: 'Leg press 45°' }, { name: 'Cadeira extensora' },
-        { name: 'Mesa flexora' }, { name: 'Elevação pélvica' }, { name: 'Panturrilha em pé' },
-      ],
-    },
-    {
-      id: 'core', label: 'Core',
-      description: 'Prancha, ab wheel, pallof press, abdominal 90° e hiperextensão lombar (2–4 séries).',
-      kind: 'strength', sets: 3, reps: 12,
-      exercises: [
-        { name: 'Prancha' }, { name: 'Ab wheel' }, { name: 'Pallof press' },
-        { name: 'Abdominal 90°' }, { name: 'Hiperextensão lombar' },
-      ],
-    },
-    {
-      id: 'cardio', label: 'Cardio / condicionamento',
-      description: 'Esteira, bike, elíptico e HIIT (10–30 min).',
-      kind: 'cardio', durationSeconds: 900, speedKmh: 7,
-      exercises: [
-        { name: 'Corrida na esteira', durationSeconds: 1200, speedKmh: 5 },
-        { name: 'Bicicleta ergométrica', durationSeconds: 1200, speedKmh: 5 },
-      ],
-    },
-  ];
-  // Acesso rápido a uma categoria pelo id.
+  const DAYS = Array.from(templateContent('org-days').querySelectorAll('li'), (item) => ({
+    short: item.dataset.short,
+    name: item.textContent.trim(),
+  }));
+
+  const CATALOG_NUMBERS = ['sets', 'reps', 'restSeconds', 'durationSeconds', 'speedKmh'];
+  function readCatalogNumbers(element) {
+    return Object.fromEntries(
+      CATALOG_NUMBERS.filter((key) => key in element.dataset).map((key) => [key, Number(element.dataset[key])]),
+    );
+  }
+
+  const CATEGORIES = Array.from(templateContent('org-catalog').querySelectorAll('section'), (section) => ({
+    id: section.dataset.id,
+    label: section.querySelector('h3').textContent.trim(),
+    description: section.querySelector('p').textContent.trim(),
+    kind: section.dataset.kind,
+    ...readCatalogNumbers(section),
+    exercises: Array.from(section.querySelectorAll('li'), (item) => ({
+      name: item.textContent.trim(),
+      ...readCatalogNumbers(item),
+    })),
+  }));
+
   const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
+
+  const GROUPS = Array.from(templateContent('org-groups').querySelectorAll('li'), (item) => [
+    item.textContent.trim(),
+    item.dataset.categories.split(' '),
+  ]);
+
+  const WEEK_LABELS = Array.from(templateContent('org-week-labels').querySelectorAll('li'), (item) => item.textContent.trim());
+
+  const TEXTS = Object.fromEntries(
+    Array.from(templateContent('org-texts').querySelectorAll('[data-text]'), (item) => [item.dataset.text, item.textContent]),
+  );
 
   const LIMITS = { // [mínimo, máximo] aceitos para cada campo numérico de um exercício.
     sets: [1, 20],
@@ -120,20 +66,8 @@
     speedKmh: (value) => Math.round(value * 10) / 10,  // 1 casa decimal
   };
 
-  // Campos digitados em mm:ss (os demais são números simples).
-  const TIME_FIELDS = ['restSeconds', 'durationSeconds'];
-
-  // Grupos que aparecem no nome automático do treino, na ordem de exibição.
-  const GROUPS = [
-    ['Membros Superiores', ['upper-push', 'upper-pull']],
-    ['Membros Inferiores', ['lower']],
-    ['Core', ['core']],
-    ['Cardio', ['cardio']],
-  ];
-
-  // Gráfico de progressão: quantas semanas (simuladas) e o rótulo de cada ponto.
-  const WEEKS_SIMULATED = 5;
-  const WEEK_LABELS = ['−4 sem.', '−3 sem.', '−2 sem.', '−1 sem.', 'Atual'];
+  const TIME_FIELDS = ['restSeconds', 'durationSeconds'];// Campos digitados em mm:ss 
+  const WEEKS_SIMULATED = 5; // Gráfico de progressão: quantas semanas (simuladas).
 
   /* ==========================================================================
      2. UTILITÁRIOS GERAIS
@@ -144,14 +78,75 @@
   function makeId() { return window.crypto?.randomUUID?.() || `ot-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`; }
   function clamp(value, minimum, maximum) { return Math.min(maximum, Math.max(minimum, value)); }
   function lower(text) { return String(text).toLocaleLowerCase('pt-BR'); }
-  function plural(count, one, many) { return `${count} ${count === 1 ? one : many}`; }
 
-  // Escapa texto para colocar com segurança dentro do HTML (também serve para atributos).
-  function esc(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (character) => (
-      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]
-    ));
+  // ---- Textos e templates (o conteúdo vem do index.html) ----
+
+  // Troca cada {{chave}} do texto pelo valor correspondente.
+  function interpolate(source, values, origin) {
+    return source.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+      if (!(key in values)) {
+        console.warn(`index.html (${origin}): falta o valor de {{${key}}}`);
+        return '';
+      }
+      return String(values[key] ?? '');
+    });
   }
+
+  // Texto do dicionário do index.html (<template id="org-texts">).
+  function msg(key, values = {}) {
+    if (!(key in TEXTS)) console.warn(`index.html: texto "${key}" não encontrado`);
+    return interpolate(TEXTS[key] ?? '', values, key);
+  }
+
+  // "3 exercícios": usa as chaves "<chave>.one" e "<chave>.many" do dicionário.
+  function plural(count, key) { return msg(`${key}.${count === 1 ? 'one' : 'many'}`, { count }); }
+
+  function build(id, values = {}, slots = {}) {
+    const template = document.getElementById(id);
+    if (!template) throw new Error(`Template "${id}" não encontrado no index.html`);
+    const fragment = document.importNode(template.content, true);
+    // Quebras de linha e recuos soltos nas pontas do modelo não fazem parte do conteúdo.
+    for (const edge of ['firstChild', 'lastChild']) {
+      while (fragment[edge]?.nodeType === Node.TEXT_NODE && !fragment[edge].nodeValue.trim()) fragment[edge].remove();
+    }
+
+    const emptyTexts = [];
+    const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (!node.nodeValue.includes('{{')) continue;
+        node.nodeValue = interpolate(node.nodeValue, values, id);
+        if (!node.nodeValue) emptyTexts.push(node);
+        continue;
+      }
+      for (const attribute of Array.from(node.attributes)) {
+        if (attribute.name.startsWith(':')) { // ":x" no modelo vira o atributo "x" (ver comentário no index.html)
+          node.setAttribute(attribute.name.slice(1), interpolate(attribute.value, values, id));
+          node.removeAttribute(attribute.name);
+          continue;
+        }
+        const optional = attribute.value.match(/^\{\{(\w+)\?\}\}$/);
+        if (optional) {
+          const value = values[optional[1]];
+          if (value === undefined || value === null || value === false || value === '') node.removeAttribute(attribute.name);
+          else attribute.value = String(value);
+        } else if (attribute.value.includes('{{')) {
+          attribute.value = interpolate(attribute.value, values, id);
+        }
+      }
+    }
+    emptyTexts.forEach((node) => node.remove());
+
+    fragment.querySelectorAll('slot[name]').forEach((slot) => {
+      const content = slots[slot.getAttribute('name')];
+      slot.replaceWith(...(content === undefined || content === null || content === false ? [] : [].concat(content)));
+    });
+    return fragment;
+  }
+  // Para modelos com um único elemento na raiz.
+  function buildElement(id, values, slots) { return build(id, values, slots).firstElementChild; }
+  // Para modelos de SVG (o <svg> do modelo é só um embrulho): devolve os nós de dentro dele.
+  function buildSvgParts(id, values) { return Array.from(buildElement(id, values).childNodes); }
 
   // ---- Limites e arredondamento dos campos numéricos ----
 
@@ -190,7 +185,7 @@
     const end = new Date(start);
     end.setDate(end.getDate() + 6);
     const endOptions = { day: 'numeric', month: 'short', year: start.getFullYear() !== end.getFullYear() ? 'numeric' : undefined };
-    return `${formatDate(start)} — ${formatDate(end, endOptions)}`;
+    return msg('week-range', { start: formatDate(start), end: formatDate(end, endOptions) });
   }
 
   // ---- Tempo: segundos -> "mm:ss" ----
@@ -343,8 +338,8 @@
   // Texto do aviso de armazenamento exibido no rodapé
   function storageMessage() {
     return ui.persistenceWarning
-      ? 'Armazenamento local indisponível; evite atualizar ou fechar esta aba.'
-      : 'Seus dados ficam salvos neste dispositivo.';
+      ? msg('storage-error')
+      : msg('storage-ok');
   }
 
   // Salva tudo e atualiza o aviso de armazenamento na tela. Devolve true se deu certo
@@ -368,7 +363,7 @@
      ========================================================================== */
 
   // Elemento onde todo o app é desenhado.
-  const root = document.getElementById('app');
+  const root = document.getElementById('app'); // vou beber agua ja volto by erick
 
   // Dados que vão para o localStorage (treinos, dias marcados e datas concluídas).
   const data = loadData();
@@ -400,63 +395,74 @@
 
   // Desenha a tela atual.
   function render() {
-    root.innerHTML = ui.screen === 'dashboard' ? renderDashboard() : renderSetup();
+    root.replaceChildren(ui.screen === 'dashboard' ? renderDashboard() : renderSetup());
   }
 
   /* ---------- 6.1 Estrutura comum e campos de edição ---------- */
 
   // Todo conteúdo ganha o aviso de armazenamento no rodapé
   function appFrame(content) {
-    const stateClass = ui.persistenceWarning ? 'is-error' : '';
-    return `${content}<p class="storage-note ${stateClass}" id="persistence-status" role="status">${esc(storageMessage())}</p>`;
+    const note = buildElement('tpl-storage-note', { message: storageMessage() });
+    note.classList.toggle('is-error', ui.persistenceWarning);
+    content.append(note);
+    return content;
   }
-  // Atributos que ligam um input/botão ao exercício que ele edita
-  function dataAttrs(source, workoutId, exerciseId) {
-    return `data-source="${source}" ${source === 'draft' ? '' : `data-workout-id="${esc(workoutId)}"`} data-exercise-id="${esc(exerciseId)}"`;
+  // Valores que ligam um input/botão ao exercício que ele edita (data-source, data-workout-id, data-exercise-id)
+  function exerciseRef(exercise, source, workoutId) {
+    return { source, workoutId: source === 'draft' ? '' : workoutId, exerciseId: exercise.id, name: exercise.name };
   }
-  // Campo de tempo (mm:ss) com label e placeholder
-  const durationField = (ex, field, src, wId, lbl, ph) => 
-  `<label class="field"><span>${lbl} <small>mm:ss</small></span><input class="duration-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="${ph}" value="${formatDuration(ex[field])}" ${dataAttrs(src, wId, ex.id)} data-field="${field}" aria-label="${lbl} de ${esc(ex.name)}, em minutos e segundos" /></label>`;
+  // Campo de tempo (mm:ss)
+  const durationField = (templateId, exercise, field, source, workoutId) =>
+    build(templateId, { ...exerciseRef(exercise, source, workoutId), value: formatDuration(exercise[field]) });
 
   // Formata o resumo de um exercício de cardio: "05:00 · 4,5 km/h"
-  const cardioSummary = (dur, spd) => `${formatDuration(dur)} · ${(+spd).toLocaleString('pt-BR')} km/h`;
+  const cardioSummary = (dur, spd) => msg('cardio-summary', { duration: formatDuration(dur), speed: (+spd).toLocaleString('pt-BR') });
   function speedField(exercise, source, workoutId) {
     const [min, max] = LIMITS.speedKmh;
-    return `<label class="field"><span>Velocidade <small>km/h</small></span><input type="number" min="${min}" max="${max}" step="0.1" value="${Number(exercise.speedKmh) || 0}" ${dataAttrs(source, workoutId, exercise.id)} data-field="speedKmh" aria-label="Velocidade em quilômetros por hora de ${esc(exercise.name)}" /></label>`;
+    return build('tpl-field-speed', { ...exerciseRef(exercise, source, workoutId), min, max, value: Number(exercise.speedKmh) || 0 });
   }
-  function numberField(exercise, field, label, fallback, source, workoutId) {
+  function numberField(templateId, exercise, field, fallback, source, workoutId) {
     const [min, max] = LIMITS[field];
-    return `<label class="field"><span>${label}</span><input type="number" min="${min}" max="${max}" step="1" value="${limit(field, Number(exercise[field]) || fallback)}" ${dataAttrs(source, workoutId, exercise.id)} data-field="${field}" aria-label="${label} de ${esc(exercise.name)}" /></label>`;
+    return build(templateId, { ...exerciseRef(exercise, source, workoutId), min, max, value: limit(field, Number(exercise[field]) || fallback) });
   }
   // Carga em kg com botões − / +.
   function loadField(exercise, source, workoutId) {
-    const attrs = dataAttrs(source, workoutId, exercise.id);
     const [min, max] = LIMITS.weight;
-    return `<div class="field"><span>Carga <small>kg</small></span><div class="num-ctl"><button type="button" data-adjust="weight" data-delta="-1" ${attrs} aria-label="Diminuir carga de ${esc(exercise.name)}">−</button><input type="number" min="${min}" max="${max}" step="0.5" value="${Math.max(0, Number(exercise.weight) || 0)}" ${attrs} data-field="weight" aria-label="Carga em quilogramas de ${esc(exercise.name)}" /><button type="button" data-adjust="weight" data-delta="1" ${attrs} aria-label="Aumentar carga de ${esc(exercise.name)}">+</button></div></div>`;
+    return build('tpl-field-load', { ...exerciseRef(exercise, source, workoutId), min, max, value: Math.max(0, Number(exercise.weight) || 0) });
   }
-  
+
   /* ---------- 6.2 Tela de montagem do treino (setup) ---------- */
 
   // Botões das categorias de exercícios.
   function renderCategoryPicker() {
     const active = activeCategory();
-    const chips = CATEGORIES.map((category) => `<button class="chip" type="button" data-category="${category.id}" aria-pressed="${category.id === active.id}" title="${esc(category.description)}">${esc(category.label)}</button>`);
-    return `<div class="chips" role="group" aria-label="Categorias de exercícios">${chips.join('')}</div>`;
+    const chips = CATEGORIES.map((category) => build('tpl-category-chip', {
+      id: category.id, pressed: category.id === active.id, description: category.description, label: category.label,
+    }));
+    return build('tpl-category-picker', {}, { chips });
   }
 
   // Botões com os exercícios predefinidos da categoria aberta.
   function renderCatalog() {
     const category = activeCategory();
-    if (!category.exercises.length) return `<p class="empty">Não há exercícios predefinidos nesta categoria.</p>`;
+    if (!category.exercises.length) return build('tpl-empty-catalog');
     const chosen = new Set(ui.draft.exercises.map((exercise) => lower(exercise.name)));
     const cardio = category.kind === 'cardio';
     return category.exercises.map((exercise, index) => {
       const added = chosen.has(lower(exercise.name));
       const summary = cardio
         ? cardioSummary(exercise.durationSeconds || category.durationSeconds, exercise.speedKmh || category.speedKmh)
-        : `${exercise.sets || category.sets || 3}×${exercise.reps || category.reps || 12}`;
-      return `<button class="pick" type="button" data-add-exercise="${index}" data-category-id="${category.id}" aria-pressed="${added}" aria-label="${added ? 'Remover' : 'Adicionar'} ${esc(exercise.name)}"><span class="pick-name">${esc(exercise.name)}</span><small>${esc(summary)}</small><span class="pick-mark" aria-hidden="true">${added ? '✓' : '+'}</span></button>`;
-    }).join('');
+        : msg('sets-reps', { sets: exercise.sets || category.sets || 3, reps: exercise.reps || category.reps || 12 });
+      return build('tpl-pick', {
+        index,
+        categoryId: category.id,
+        pressed: added,
+        ariaLabel: msg(added ? 'pick-aria-remove' : 'pick-aria-add', { name: exercise.name }),
+        name: exercise.name,
+        summary,
+        mark: msg(added ? 'pick-mark-on' : 'pick-mark-off'),
+      });
+    });
   }
 
   // Cartão de um exercício do treino em montagem (cardio: tempo + velocidade | força: séries, reps, carga, descanso).
@@ -464,58 +470,70 @@
     const source = 'draft';
     const category = CATEGORY_BY_ID.get(exercise.categoryId) || activeCategory();
     const cardio = isCardio(exercise);
-    const removeButton = `<button class="icon-btn" type="button" data-remove-exercise="${esc(exercise.id)}" aria-label="Remover ${esc(exercise.name)}">×</button>`;
     const fields = cardio
-      ? `<div class="ex-fields ex-cardio">${durationField(exercise, 'durationSeconds', source, '', 'Tempo de cardio', '05:00')}${speedField(exercise, source, '')}</div>`
-      : `<div class="ex-fields ex-strength">${numberField(exercise, 'sets', 'Séries', 3, source, '')}${numberField(exercise, 'reps', 'Repetições', 12, source, '')}${loadField(exercise, source, '')}${durationField(exercise, 'restSeconds', source, '', 'Descanso', '01:30')}</div>`;
-    return `<article class="ex ${cardio ? 'is-cardio' : ''}"><div class="ex-top"><span class="ex-n">${String(index + 1).padStart(2, '0')}</span><div class="ex-id"><strong>${esc(exercise.name)}</strong><small>${esc(category.label)}${cardio ? ' · por tempo' : ''}</small></div>${removeButton}</div>${fields}</article>`;
+      ? build('tpl-fields-cardio', {}, {
+        duration: durationField('tpl-field-cardio-time-setup', exercise, 'durationSeconds', source, ''),
+        speed: speedField(exercise, source, ''),
+      })
+      : build('tpl-fields-strength', {}, {
+        sets: numberField('tpl-field-sets', exercise, 'sets', 3, source, ''),
+        reps: numberField('tpl-field-reps', exercise, 'reps', 12, source, ''),
+        load: loadField(exercise, source, ''),
+        rest: durationField('tpl-field-rest', exercise, 'restSeconds', source, ''),
+      });
+    const card = buildElement('tpl-exercise-editor', {
+      n: String(index + 1).padStart(2, '0'),
+      id: exercise.id,
+      name: exercise.name,
+      meta: cardio ? msg('exercise-meta-timed', { category: category.label }) : category.label,
+    }, { fields });
+    card.classList.toggle('is-cardio', cardio);
+    return card;
   }
 
   // Lista lateral de treinos já salvos (com Editar / Excluir).
   function renderSavedWorkoutList() {
-    if (!data.workouts.length) return `<p class="empty">Seus treinos salvos aparecerão aqui para você conferir ou editar.</p>`;
+    if (!data.workouts.length) return build('tpl-empty-saved');
     const items = data.workouts.map((workout) => {
       const days = daysOfWorkout(workout.id);
-      const daysText = days.length ? days.map((day) => DAYS[day].short).join(', ') : 'sem dia definido';
-      const exerciseItems = workout.exercises.map((exercise) => {
-        const detail = isCardio(exercise) ? cardioSummary(exercise.durationSeconds, exercise.speedKmh) : `${exercise.sets}×${exercise.reps}`;
-        return `<li>${esc(exercise.name)} <small>${detail}</small></li>`;
-      }).join('');
-      return `<details class="saved">
-      <summary><span><strong>${esc(workout.name)}</strong><small>${plural(workout.exercises.length, 'exercício', 'exercícios')} · ${daysText}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <ul>${exerciseItems}</ul>
-      <div class="saved-actions"><button type="button" data-action="edit-workout" data-workout-id="${esc(workout.id)}">Editar</button><button type="button" class="btn-danger" data-action="delete-workout" data-workout-id="${esc(workout.id)}">Excluir</button></div>
-    </details>`;
+      const daysText = days.length ? days.map((day) => DAYS[day].short).join(', ') : msg('saved-no-days');
+      const exerciseItems = workout.exercises.map((exercise) => build('tpl-saved-exercise', {
+        name: exercise.name,
+        detail: isCardio(exercise)
+          ? cardioSummary(exercise.durationSeconds, exercise.speedKmh)
+          : msg('sets-reps', { sets: exercise.sets, reps: exercise.reps }),
+      }));
+      return build('tpl-saved-workout', {
+        id: workout.id,
+        name: workout.name,
+        meta: msg('saved-meta', { exercises: plural(workout.exercises.length, 'count-exercises'), days: daysText }),
+      }, { exercises: exerciseItems });
     });
-    return `<div class="saved-list">${items.join('')}</div>`;
+    return build('tpl-saved-list', {}, { items });
   }
 
   // Tela completa de montagem: formulário à esquerda, treinos salvos à direita.
   function renderSetup() {
     const draft = ui.draft;
     const chosenCount = draft.exercises.length;
-    const errorText = ui.error ? `<p class="msg-error" role="alert">${esc(ui.error)}</p>` : '';
-    const backButton = data.hasPlan ? `<button type="button" data-action="cancel-setup">Voltar à rotina</button>` : '';
-    const saveErrorText = ui.saveError ? `<p class="msg-error save-error" role="alert">${esc(ui.saveError)}</p>` : '';
-    const exerciseList = chosenCount
-      ? draft.exercises.map((exercise, index) => renderExerciseEditor(exercise, index)).join('')
-      : `<p class="empty">Sua lista está esperando pelo primeiro exercício.</p>`;
-    const dayChips = DAYS.map((day, index) => `<button type="button" class="chip day-chip" data-draft-day="${index}" aria-pressed="${draft.days.includes(index)}" aria-label="${day.name}">${day.short}</button>`).join('');
-    return appFrame(`<div class="org-top"><div class="org-title"><div><h1>Monte seu treino</h1><p class="subtitle">Escolha a categoria, toque nos exercícios, marque os dias da semana e salve. O nome do treino é gerado sozinho.</p></div>${backButton}</div></div>
-      <div class="org-grid"><section class="card builder" aria-labelledby="builder-title">
-        <header class="card-head"><span class="kicker">${draft.id ? 'Editando treino salvo' : 'Novo treino'}</span><h2 id="builder-title">${esc(previewWorkoutName())}</h2></header>
-        <form id="workout-form" novalidate>
-          <div class="picker">${renderCategoryPicker()}<div class="picks" id="catalog-list">${renderCatalog()}</div>
-            <div class="manual"><input id="manual-exercise-name" type="text" maxlength="60" placeholder="Outro exercício? Digite o nome" autocomplete="off" aria-label="Nome do exercício manual" /><button type="button" data-action="add-manual">Adicionar</button></div></div>
-          ${errorText}
-          <h3 class="sub-head">Exercícios do treino <small>${plural(chosenCount, 'exercício', 'exercícios')}</small></h3>
-          <div class="ex-list">${exerciseList}</div>
-          <h3 class="sub-head">Dias da semana <small>Em quais dias você faz este treino?</small></h3>
-          <div class="week-pick" role="group" aria-label="Dias da semana deste treino">${dayChips}</div>
-          ${saveErrorText}
-          <div class="form-actions"><button type="button" data-action="save-add">Criar próximo treino</button><button type="submit" class="btn-primary">Salvar e prosseguir para o treino <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-        </form></section>
-        <aside class="card side" aria-labelledby="saved-title"><header class="card-head"><span class="kicker">${plural(data.workouts.length, 'treino pronto', 'treinos prontos')}</span><h2 id="saved-title">Treinos já salvos</h2></header>${renderSavedWorkoutList()}</aside></div>`);
+    const dayChips = DAYS.map((day, index) => build('tpl-day-chip', {
+      index, pressed: draft.days.includes(index), name: day.name, short: day.short,
+    }));
+    return appFrame(build('tpl-setup', {
+      kicker: msg(draft.id ? 'kicker-editing' : 'kicker-new'),
+      title: previewWorkoutName(),
+      exerciseCount: plural(chosenCount, 'count-exercises'),
+      savedCount: plural(data.workouts.length, 'count-ready'),
+    }, {
+      back: data.hasPlan ? build('tpl-back-button') : null,
+      categories: renderCategoryPicker(),
+      catalog: renderCatalog(),
+      error: ui.error ? build('tpl-error', { message: ui.error }) : null,
+      exercises: chosenCount ? draft.exercises.map(renderExerciseEditor) : build('tpl-empty-exercises'),
+      days: dayChips,
+      'save-error': ui.saveError ? build('tpl-save-error', { message: ui.saveError }) : null,
+      saved: renderSavedWorkoutList(),
+    }));
   }
 
   /* ---------- 6.3 Tela da rotina (dashboard) ---------- */
@@ -534,10 +552,14 @@
   }
   // Texto do botão principal do cronômetro.
   function timerLabel(values, isRunning) {
-    if (values.isCurrent && values.remaining === 0) return 'Concluído';
-    if (isRunning) return 'Pausar';
-    if (values.isCurrent && values.remaining !== values.duration) return 'Continuar';
-    return 'Iniciar';
+    if (values.isCurrent && values.remaining === 0) return msg('timer-done');
+    if (isRunning) return msg('timer-pause');
+    if (values.isCurrent && values.remaining !== values.duration) return msg('timer-resume');
+    return msg('timer-start');
+  }
+  // Nota abaixo dos dígitos do cronômetro: "05:00 · tempo previsto".
+  function timerNote(exercise, duration) {
+    return msg(isCardio(exercise) ? 'timer-note-cardio' : 'timer-note-rest', { duration: formatDuration(duration) });
   }
 
   // Cartão de um exercício na sessão do dia: métricas editáveis + cronômetro.
@@ -546,16 +568,35 @@
     const cardio = isCardio(exercise);
     const values = timerValues(exercise);
     const running = values.isCurrent && timer.running;
-    const ids = `data-workout-id="${esc(workoutId)}" data-exercise-id="${esc(exercise.id)}"`;
-    const restEditor = cardio ? '' : durationField(exercise, 'restSeconds', 'saved', workoutId, 'Descanso', '01:30');
+    const rest = cardio ? null : durationField('tpl-field-rest', exercise, 'restSeconds', 'saved', workoutId);
     const prescription = cardio
-      ? `<div class="ex-fields ex-cardio">${durationField(exercise, 'durationSeconds', 'saved', workoutId, 'Tempo do cardio', '05:00')}${speedField(exercise, 'saved', workoutId)}</div>`
-      : `<div class="ex-fields ex-load">${loadField(exercise, 'saved', workoutId)}</div>`;
+      ? build('tpl-fields-cardio', {}, {
+        duration: durationField('tpl-field-cardio-time-session', exercise, 'durationSeconds', 'saved', workoutId),
+        speed: speedField(exercise, 'saved', workoutId),
+      })
+      : build('tpl-fields-load', {}, { load: loadField(exercise, 'saved', workoutId) });
     const summary = cardio
-      ? `${esc(category.label)} · ${cardioSummary(exercise.durationSeconds, exercise.speedKmh)}`
-      : `${plural(Number(exercise.sets) || 3, 'série', 'séries')} · ${plural(Number(exercise.reps) || 12, 'repetição', 'repetições')} · ${esc(category.label)}`;
-    return `<article class="ex ${cardio ? 'is-cardio' : ''}"><div class="ex-top"><span class="ex-n">${String(index + 1).padStart(2, '0')}</span><div class="ex-id"><strong>${esc(exercise.name)}</strong><small>${summary}</small></div></div>${prescription}
-      <div class="timer ${running ? 'running' : ''}"><div class="timer-read"><strong>${cardio ? 'Cronômetro do cardio' : 'Descanso entre séries'}</strong><span class="timer-digits" data-timer-text="${esc(exercise.id)}">${formatDuration(values.remaining)}</span><small class="timer-note">${formatDuration(values.duration)} · ${cardio ? 'tempo previsto' : 'ajustável'}</small></div><progress max="100" value="${values.progressPercent}" data-timer-bar="${esc(exercise.id)}" aria-label="Progresso do cronômetro de ${esc(exercise.name)}"></progress>${restEditor}<div class="timer-btns"><button type="button" class="btn-primary" data-action="timer-toggle" ${ids}>${timerLabel(values, running)}</button><button type="button" data-action="timer-reset" ${ids}>Zerar</button></div></div></article>`;
+      ? msg('session-summary-cardio', { category: category.label, summary: cardioSummary(exercise.durationSeconds, exercise.speedKmh) })
+      : msg('session-summary-strength', {
+        sets: plural(Number(exercise.sets) || 3, 'count-sets'),
+        reps: plural(Number(exercise.reps) || 12, 'count-reps'),
+        category: category.label,
+      });
+    const card = buildElement('tpl-session-exercise', {
+      n: String(index + 1).padStart(2, '0'),
+      id: exercise.id,
+      workoutId,
+      name: exercise.name,
+      summary,
+      timerTitle: msg(cardio ? 'timer-title-cardio' : 'timer-title-rest'),
+      remaining: formatDuration(values.remaining),
+      note: timerNote(exercise, values.duration),
+      progress: values.progressPercent,
+      toggleLabel: timerLabel(values, running),
+    }, { prescription, rest });
+    card.classList.toggle('is-cardio', cardio);
+    card.querySelector('.timer').classList.toggle('running', running);
+    return card;
   }
 
   // Um dia do calendário semanal (botão + lista de treinos mostrada no hover).
@@ -564,23 +605,36 @@
     const names = workoutsForDay(index).map((workout) => workout.name);
     const completed = data.completedDates.includes(dateISO(date));
     const isActive = ui.activeDay === index;
-    const namesForLabel = names.length ? names.join(', ') : 'sem treino programado';
-    const meta = names.length ? `<b>${names.length}</b><span> ${names.length === 1 ? 'treino' : 'treinos'}</span>` : `<span>Livre</span>`;
-    const label = `${day.name}, ${formatDate(date, { day: 'numeric', month: 'long' })}, ${namesForLabel}${completed ? ', treino concluído' : ''}`;
+    const meta = names.length
+      ? build('tpl-day-meta-count', { count: names.length, noun: msg(`day-noun.${names.length === 1 ? 'one' : 'many'}`) })
+      : build('tpl-day-meta-free');
     const nameList = names.length
-      ? `<ul class="day-names" aria-hidden="true">${names.map((name, nameIndex) => `<li style="--i:${nameIndex}">${esc(name)}</li>`).join('')}</ul>`
-      : '';
-    return `<div class="day ${isActive ? 'active' : ''} ${completed ? 'completed' : ''}"><button type="button" class="day-btn" data-day="${index}" aria-pressed="${isActive}" aria-label="${esc(label)}"><span class="day-name">${day.short}</span><span class="day-num">${date.getDate()}</span><span class="day-meta">${meta}</span><span class="day-check" aria-hidden="true">${completed ? '✓' : ''}</span></button>${nameList}</div>`;
+      ? build('tpl-day-names', {}, { items: names.map((name, nameIndex) => build('tpl-day-name', { i: nameIndex, name })) })
+      : null;
+    const label = msg(completed ? 'day-aria-completed' : 'day-aria', {
+      day: day.name,
+      date: formatDate(date, { day: 'numeric', month: 'long' }),
+      workouts: names.length ? names.join(', ') : msg('day-aria-free'),
+    });
+    const element = buildElement('tpl-calendar-day', {
+      index, active: isActive, label, short: day.short, number: date.getDate(), check: completed ? msg('day-check') : '',
+    }, { meta, names: nameList });
+    element.classList.toggle('active', isActive);
+    element.classList.toggle('completed', completed);
+    return element;
   }
 
   // Treinos do dia selecionado (ou o estado "dia livre").
   function renderSessions(workouts, done) {
-    if (!workouts.length) {
-      return `<div class="empty-box"><div><h3>Um espaço para respirar.</h3><p>Não há treino programado para ${lower(DAYS[ui.activeDay].name)} nesta semana.</p></div><button type="button" data-action="manage-workouts">Organizar treinos</button></div>`;
-    }
-    const cards = workouts.map((workout, workoutIndex) => `<section class="card session"><header class="card-head"><span class="kicker">${workouts.length > 1 ? `Treino ${workoutIndex + 1} do dia · ` : ''}${plural(workout.exercises.length, 'exercício', 'exercícios')}</span><h3>${esc(workout.name)}</h3><p class="hint">Ajuste as métricas e use o cronômetro de cada exercício.</p></header><div class="ex-list">${workout.exercises.map((exercise, index) => renderSessionExercise(exercise, index, workout.id)).join('')}</div></section>`);
-    return `<div class="sessions">${cards.join('')}</div>
-      <div class="complete-row"><p>${done ? 'Sessão concluída. Você pode desfazer se marcou por engano.' : 'Quando terminar os treinos deste dia, marque a sessão como concluída.'}</p><button type="button" class="${done ? 'is-done' : 'btn-primary'}" data-action="toggle-complete">${done ? 'Desfazer' : 'Marcar dia como concluído ✓'}</button></div>`;
+    if (!workouts.length) return build('tpl-sessions-empty', { day: lower(DAYS[ui.activeDay].name) });
+    const cards = workouts.map((workout, workoutIndex) => {
+      const count = plural(workout.exercises.length, 'count-exercises');
+      return build('tpl-session', {
+        kicker: workouts.length > 1 ? msg('session-kicker-multi', { n: workoutIndex + 1, count }) : count,
+        name: workout.name,
+      }, { exercises: workout.exercises.map((exercise, index) => renderSessionExercise(exercise, index, workout.id)) });
+    });
+    return [build('tpl-sessions', {}, { cards }), build(done ? 'tpl-complete-done' : 'tpl-complete-open')];
   }
 
   // Tela completa da rotina: calendário + treino do dia + gráfico de progressão.
@@ -588,11 +642,16 @@
     const weekStart = mondayForWeek(ui.weekOffset);
     const activeDate = dateForDay(ui.activeDay);
     const done = data.completedDates.includes(dateISO(activeDate));
-    const dayName = lower(DAYS[ui.activeDay].name);
-    return appFrame(`<div class="org-top"><div class="org-title"><div><h1>Sua rotina da semana</h1><p class="subtitle">Escolha um dia, acompanhe o treino e registre a sessão concluída.</p></div><div class="head-actions"><button type="button" data-action="manage-workouts">Editar treinos</button><button type="button" class="btn-primary" data-action="new-workout">+ Novo treino</button></div></div></div>
-      <section class="card calendar" aria-labelledby="calendar-title"><header class="cal-head"><div><h2 id="calendar-title">Calendário de treino</h2><p class="hint">${weekLabel(weekStart)}${ui.weekOffset === 0 ? ' · Semana atual' : ''}</p></div><div class="cal-nav"><button type="button" data-action="week-prev" aria-label="Semana anterior">←</button><button type="button" data-action="week-current" aria-label="Voltar à semana atual">•</button><button type="button" data-action="week-next" aria-label="Próxima semana">→</button></div></header><div class="days" role="group" aria-label="Selecionar dia da semana">${DAYS.map(renderCalendarDay).join('')}</div><p class="hint cal-tip">Passe o mouse sobre um dia para ver os treinos programados.</p></section>
-      <section class="today" aria-labelledby="today-title"><div class="sec-head"><div><span class="kicker">${formatDate(activeDate, { weekday: 'long', day: 'numeric', month: 'long' })}</span><h2 id="today-title">Treino de ${dayName}</h2></div></div>${renderSessions(workoutsForDay(ui.activeDay), done)}</section>
-      ${renderProgressionPanel()}`);
+    const range = weekLabel(weekStart);
+    return appFrame(build('tpl-dashboard', {
+      weekHint: ui.weekOffset === 0 ? msg('week-hint-current', { range }) : range,
+      date: formatDate(activeDate, { weekday: 'long', day: 'numeric', month: 'long' }),
+      day: lower(DAYS[ui.activeDay].name),
+    }, {
+      days: DAYS.map(renderCalendarDay),
+      sessions: renderSessions(workoutsForDay(ui.activeDay), done),
+      progression: renderProgressionPanel(),
+    }));
   }
 
   /* ---------- 6.4 Gráfico de progressão (valores SIMULADOS, não é histórico real) ---------- */
@@ -625,12 +684,12 @@
       const jitter = (((seed >> (week * 4)) & 15) / 15 - 0.5) * step * 0.9;
       return tidy(baseline - step * (WEEKS_SIMULATED - 1 - week) + jitter);
     });
-    return { values, unit: cardio ? 'km/h' : 'kg', metric: cardio ? 'Velocidade' : 'Carga' };
+    return { values, unit: msg(cardio ? 'unit-speed' : 'unit-load'), metric: msg(cardio ? 'metric-speed' : 'metric-load') };
   }
 
   function formatMetric(value, unit) {
-    const number = Number(value).toLocaleString('pt-BR', { minimumFractionDigits: unit === 'km/h' ? 1 : 0, maximumFractionDigits: 1 });
-    return `${number} ${unit}`;
+    const number = Number(value).toLocaleString('pt-BR', { minimumFractionDigits: unit === msg('unit-speed') ? 1 : 0, maximumFractionDigits: 1 });
+    return msg('metric-value', { number, unit });
   }
 
   // Monta o gráfico de linha em SVG (+ os 3 indicadores acima dele).
@@ -657,22 +716,43 @@
     const delta = last - first;
     const percent = first > 0 ? Math.round((delta / first) * 100) : 0;
     const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
-    const deltaText = `${sign}${formatMetric(Math.abs(delta), unit)} (${sign}${Math.abs(percent)}%)`;
-    const ariaPoints = values.map((value, index) => `${WEEK_LABELS[index]}: ${formatMetric(value, unit)}`).join('; ');
+    const deltaText = msg('chart-delta', { sign, value: formatMetric(Math.abs(delta), unit), percent: Math.abs(percent) });
+    const ariaPoints = values.map((value, index) => msg('chart-point', { label: WEEK_LABELS[index], value: formatMetric(value, unit) })).join('; ');
 
     // Peças do SVG: grade com rótulos do eixo vertical e pontos com rótulos das semanas.
-    const grid = ticks.map((tick) => `<line class="grid" x1="${left}" x2="${width - right}" y1="${y(tick)}" y2="${y(tick)}"></line><text class="axis" x="${left - 8}" y="${y(tick) + 3}" text-anchor="end">${Number(tick).toLocaleString('pt-BR', { maximumFractionDigits: unit === 'km/h' ? 1 : 0 })}</text>`).join('');
-    const dots = points.map((point, index) => `<g class="dot" style="--i:${index}"><circle cx="${point.x}" cy="${point.y}" r="5"></circle><title>${WEEK_LABELS[index]}: ${formatMetric(values[index], unit)}</title></g><text class="axis" x="${point.x}" y="${height - 10}" text-anchor="middle">${WEEK_LABELS[index]}</text>`).join('');
+    const grid = ticks.flatMap((tick) => buildSvgParts('tpl-chart-grid', {
+      x1: left,
+      x2: width - right,
+      y: y(tick),
+      labelX: left - 8,
+      labelY: y(tick) + 3,
+      label: Number(tick).toLocaleString('pt-BR', { maximumFractionDigits: unit === msg('unit-speed') ? 1 : 0 }),
+    }));
+    const dots = points.flatMap((point, index) => buildSvgParts('tpl-chart-dot', {
+      i: index,
+      x: point.x,
+      y: point.y,
+      labelY: height - 10,
+      label: WEEK_LABELS[index],
+      value: formatMetric(values[index], unit),
+    }));
 
-    return `<div class="chart ${animate ? 'animate' : ''}">
-      <ul class="kpis"><li><small>Há 4 semanas</small><strong>${formatMetric(first, unit)}</strong></li><li><small>Atual</small><strong>${formatMetric(last, unit)}</strong></li><li><small>Variação</small><strong class="${delta >= 0 ? 'up' : 'down'}">${deltaText}</strong></li></ul>
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(`${metric} simulada de ${exercise.name} nas últimas ${WEEKS_SIMULATED} semanas, em ${unit}. ${ariaPoints}`)}">
-        ${grid}
-        <text class="axis axis-unit" x="${left}" y="10">${unit}</text>
-        <path class="area" d="${area}"></path>
-        <path class="line" d="${line}" pathLength="1" fill="none"></path>
-        ${dots}
-      </svg></div>`;
+    const chart = buildElement('tpl-chart', {
+      first: formatMetric(first, unit),
+      last: formatMetric(last, unit),
+      deltaClass: delta >= 0 ? 'up' : 'down',
+      delta: deltaText,
+      width,
+      height,
+      left,
+      unit,
+      ariaLabel: msg('chart-aria', { metric, name: exercise.name, weeks: WEEKS_SIMULATED, unit, points: ariaPoints }),
+      area,
+      line,
+    }, { grid, dots });
+    chart.querySelector('svg').setAttribute('viewBox', `0 0 ${width} ${height}`);
+    chart.classList.toggle('animate', animate);
+    return chart;
   }
 
   // Exercício exibido no gráfico de um treino (o escolhido no select, ou o primeiro).
@@ -681,31 +761,38 @@
     return workout.exercises.find((exercise) => exercise.id === wanted) || workout.exercises[0] || null;
   }
 
+  // Select com os exercícios do treino (o escolhido fica marcado).
+  function renderStatsSelect(workout, exercise) {
+    const label = buildElement('tpl-stats-select', { id: workout.id, name: workout.name });
+    label.querySelector('select').append(...workout.exercises.map((item) => {
+      const option = buildElement('tpl-stats-option', { id: item.id, name: item.name });
+      if (item.id === exercise.id) option.setAttribute('selected', '');
+      return option;
+    }));
+    return label;
+  }
+
   // Bloco de estatísticas de um treino: select de exercício + gráfico.
   function renderStatsBlock(workout, index) {
     const exercise = selectedExercise(workout);
-    const dayName = lower(DAYS[ui.activeDay].name);
-    const options = workout.exercises
-      .map((item) => `<option value="${esc(item.id)}" ${exercise && item.id === exercise.id ? 'selected' : ''}>${esc(item.name)}</option>`)
-      .join('');
-    const select = exercise
-      ? `<label class="field stats-select"><span>Exercício</span><select data-progress-select data-workout-id="${esc(workout.id)}" aria-label="Exercício exibido no gráfico de ${esc(workout.name)}">${options}</select></label>`
-      : '';
-    const chart = exercise ? renderChartBody(exercise, false) : `<p class="empty">Este treino ainda não tem exercícios.</p>`;
-    return `<article class="card stats" data-stats="${esc(workout.id)}"><header class="stats-head"><div><span class="kicker">${esc(workout.name)} · ${dayName}</span><h3>Estatísticas do Treino ${index + 1}</h3></div>
-      ${select}</header>
-      <div class="chart-host" data-chart data-workout-id="${esc(workout.id)}">${chart}</div></article>`;
+    return build('tpl-stats', {
+      id: workout.id,
+      workoutName: workout.name,
+      day: lower(DAYS[ui.activeDay].name),
+      n: index + 1,
+    }, {
+      select: exercise ? renderStatsSelect(workout, exercise) : null,
+      chart: exercise ? renderChartBody(exercise, false) : build('tpl-stats-empty'),
+    });
   }
 
   // Seção de progressão: um bloco de estatísticas por treino do dia selecionado.
   function renderProgressionPanel() {
     const workouts = workoutsForDay(ui.activeDay);
     const dayName = lower(DAYS[ui.activeDay].name);
-    const blocks = workouts.length
-      ? workouts.map(renderStatsBlock).join('')
-      : `<p class="empty-box">Não há treino em ${dayName}. Escolha, no calendário, um dia com treino para ver as estatísticas.</p>`;
-    return `<section class="progression" aria-labelledby="progression-title"><div class="sec-head"><div><span class="kicker">Últimas ${WEEKS_SIMULATED} semanas · ${DAYS[ui.activeDay].name}</span><h2 id="progression-title">Progressão de carga</h2></div></div>
-      <div class="stats-list">${blocks}</div><p class="hint">Valores demonstrativos, não são um histórico real de treinos. Exercícios de cardio mostram velocidade em km/h; os demais, carga em kg.</p></section>`;
+    return build('tpl-progression', { weeks: WEEKS_SIMULATED, day: DAYS[ui.activeDay].name }, {
+      blocks: workouts.length ? workouts.map(renderStatsBlock) : build('tpl-progression-empty', { day: dayName }),
+    });
   }
 
   /* ==========================================================================
@@ -728,13 +815,13 @@
   function addManual() {
     const name = document.getElementById('manual-exercise-name')?.value.trim() || '';
     if (!name) {
-      ui.error = 'Digite somente o nome do exercício para adicioná-lo.';
+      ui.error = msg('error-manual-empty');
       render();
       document.getElementById('manual-exercise-name')?.focus();
       return;
     }
     if (ui.draft.exercises.some((exercise) => lower(exercise.name) === lower(name))) {
-      ui.error = 'Esse exercício já está nesta lista.';
+      ui.error = msg('error-manual-duplicate');
       render();
       return;
     }
@@ -805,7 +892,7 @@
     ui.error = '';
 
     if (next === 'add') {
-      if (!hasContent) return showSaveError('Adicione pelo menos um exercício para criar o próximo treino.');
+      if (!hasContent) return showSaveError(msg('error-save-add-empty'));
       commitDraft();
       ui.draft = makeDraft();
       render();
@@ -814,14 +901,14 @@
     }
 
     if (!hasContent) { // só "prosseguir" com o que já está salvo
-      if (!data.workouts.length) return showSaveError('Monte pelo menos um treino para prosseguir.');
-      if (!hasScheduledWorkout()) return showSaveError('Seus treinos salvos ainda não têm dias marcados. Edite um treino e escolha os dias da semana.');
+      if (!data.workouts.length) return showSaveError(msg('error-no-workouts'));
+      if (!hasScheduledWorkout()) return showSaveError(msg('error-no-schedule'));
       return goToRoutine();
     }
 
     // Precisa de ao menos um dia: neste treino ou em outro treino já agendado
     if (!ui.draft.days.length && !hasScheduledWorkout(ui.draft.id)) {
-      return showSaveError('Marque pelo menos um dia da semana para este treino.');
+      return showSaveError(msg('error-no-day'));
     }
     commitDraft();
     goToRoutine();
@@ -840,12 +927,10 @@
     window.scrollTo(0, 0);
   }
 
-  // Mostra um diálogo de confirmação
-  function confirmDialog({ title, message, confirmLabel, cancelLabel }) {
+  // Mostra um diálogo de confirmação (modelo do index.html) e resolve com true se a pessoa confirmar
+  function confirmDialog(templateId, values) {
     return new Promise((resolve) => {
-      const dialog = document.createElement('dialog');
-      dialog.className = 'confirm-dialog';
-      dialog.innerHTML = `<form method="dialog" class="confirm-box"><h2 class="confirm-title">${esc(title)}</h2><p class="confirm-text">${esc(message)}</p><div class="confirm-actions"><button type="submit" value="cancel">${esc(cancelLabel)}</button><button type="submit" value="ok" class="btn-danger">${esc(confirmLabel)}</button></div></form>`;
+      const dialog = buildElement(templateId, values);
       dialog.addEventListener('close', () => { resolve(dialog.returnValue === 'ok'); dialog.remove(); });
       dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close('cancel'); });
       document.body.appendChild(dialog);
@@ -857,12 +942,7 @@
   async function removeWorkout(workoutId) {
     const workout = findWorkout(workoutId);
     if (!workout) return;
-    const confirmed = await confirmDialog({
-      title: 'Excluir treino?',
-      message: `“${workout.name}” será excluído e também removido dos dias planejados.`,
-      confirmLabel: 'Excluir',
-      cancelLabel: 'Cancelar',
-    });
+    const confirmed = await confirmDialog('tpl-delete-dialog', { name: workout.name });
     if (!confirmed) return;
     // Se o cronômetro era de um exercício deste treino, zera
     if (workout.exercises.some((exercise) => exercise.id === timer.exerciseId)) {
@@ -928,7 +1008,7 @@
     const value = readField(field, target.value);
 
     if (value === null) { // tempo inválido: mostra o erro e volta ao valor anterior
-      ui.error = 'Informe o tempo no formato mm:ss (minutos:segundos).';
+      ui.error = msg('error-time-format');
       render();
       return;
     }
@@ -1035,7 +1115,7 @@
     root.querySelectorAll('[data-chart]').forEach((host) => {
       const workout = findWorkout(host.dataset.workoutId);
       const exercise = workout ? selectedExercise(workout) : null;
-      if (exercise) host.innerHTML = renderChartBody(exercise, false);
+      if (exercise) host.replaceChildren(renderChartBody(exercise, false));
     });
   }
   // Troca o exercício mostrado no gráfico (com animação).
@@ -1045,7 +1125,7 @@
     const host = Array.from(root.querySelectorAll('[data-chart]')).find((element) => element.dataset.workoutId === workoutId);
     if (!exercise || !host) return;
     ui.progressSel[workoutId] = exercise.id;
-    host.innerHTML = renderChartBody(exercise, true);
+    host.replaceChildren(renderChartBody(exercise, true));
   }
 
   /* ==========================================================================

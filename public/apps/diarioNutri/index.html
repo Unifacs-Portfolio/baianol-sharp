@@ -9,10 +9,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
     <link rel="stylesheet" href="../../assets/css/ds.css" />
     <link rel="stylesheet" href="diario.css" />
     <script src="../../assets/js/ds.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="data/alimentos.js"></script>
+    <script src="data/metas.js"></script>
+    <script src="data/models/refeicao.js"></script>
+    <script src="data/models/calculadora.js"></script>
+    <script src="app.js"></script>
+    <script src="diario-charts.js"></script>
+    <script src="diario-import.js"></script>
+
   </head>
   <body data-app="bora">
     <header class="ds-bar">
@@ -228,13 +236,5 @@
         <div class="dialog-actions"><button type="button" class="button button-quiet" data-close>Cancelar</button><button class="button button-primary" type="submit">Adicionar alimento</button></div>
       </form>
     </dialog>
-
-    <script src="data/alimentos.js"></script>
-    <script src="data/metas.js"></script>
-    <script src="data/models/refeicao.js"></script>
-    <script src="data/models/calculadora.js"></script>
-    <script src="app.js"></script>
-    <script src="diario-charts.js"></script>
-    <script src="diario-import.js"></script>
   </body>
 </html>

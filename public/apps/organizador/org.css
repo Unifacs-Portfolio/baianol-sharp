@@ -117,7 +117,7 @@
 .sessions { display: grid; gap: 1rem; }
 .complete-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .5rem; color: var(--ink-2); }
 .is-done { background: color-mix(in srgb, var(--ok) 16%, var(--surface)); border-color: var(--ok); color: var(--ok); }
-.timer { display: grid; grid-template-columns: minmax(9rem, auto) minmax(6rem, 1fr) minmax(6.5rem, 8rem) auto; align-items: center; gap: .9rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); transition: border-color .3s, box-shadow .3s; }
+.timer { display: grid; grid-template-columns: minmax(9rem, auto) minmax(6rem, 1fr) minmax(6.5rem, 8rem) auto; align-items: flex-end; gap: .9rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); transition: border-color .3s, box-shadow .3s; }
 .timer.running { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .timer-read { display: grid; }
 .timer-read strong { font: 650 .9rem var(--font-display); }

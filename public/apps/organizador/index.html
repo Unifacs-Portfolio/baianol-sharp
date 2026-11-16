@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../../assets/css/ds.css">
     <link rel="stylesheet" href="org.css">
     <script src="../../assets/js/ds.js"></script>
+    <script src="org.js" defer></script>
 </head>
 
 <body data-app="gym">
@@ -21,7 +22,7 @@
     <a class="ds-back" href="../../index.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         Voltar ao menu inicial
-    </a>
+     </a>
     <span class="ds-title">Organizador de Treino</span>
     <button class="ds-theme" type="button" data-theme-toggle aria-label="Mudar para o tema escuro" aria-pressed="false">
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -32,6 +33,498 @@
 <main id="app" class="org"></main>
 <noscript>Ative o JavaScript para organizar e acompanhar seus treinos.</noscript>
 
-<script src="org.js"></script>
+<!-- ======================= DADOS DE CONTEÚDO ======================= -->
+
+<template id="org-days">
+    <ol>
+        <li data-short="Seg">Segunda-feira</li>
+        <li data-short="Ter">Terça-feira</li>
+        <li data-short="Qua">Quarta-feira</li>
+        <li data-short="Qui">Quinta-feira</li>
+        <li data-short="Sex">Sexta-feira</li>
+        <li data-short="Sáb">Sábado</li>
+        <li data-short="Dom">Domingo</li>
+    </ol>
+</template>
+
+<template id="org-catalog">
+    <section data-id="warmup" data-kind="cardio" data-duration-seconds="300" data-speed-kmh="5">
+        <h3>Aquecimento geral</h3>
+        <p>Cardio leve (esteira, bike, elíptico) para elevar a temperatura corporal (5 min).</p>
+        <ul>
+            <li data-duration-seconds="300" data-speed-kmh="4.5">Esteira — caminhada leve</li>
+            <li data-duration-seconds="300" data-speed-kmh="3">Bicicleta — ritmo leve</li>
+            <li data-duration-seconds="300" data-speed-kmh="5">Elíptico — ritmo leve</li>
+        </ul>
+    </section>
+    <section data-id="mobility" data-kind="strength" data-sets="2" data-reps="10">
+        <h3>Mobilidade + alongamento </h3>
+        <p>Rotações de ombro, quadril e tornozelo; agachamento sem peso; balanços de perna (3–5 min).</p>
+        <ul>
+            <li data-sets="2" data-reps="10">Rotações de ombro</li>
+            <li data-sets="2" data-reps="10">Rotações de quadril</li>
+            <li data-sets="2" data-reps="10">Rotações de tornozelo</li>
+            <li data-sets="2" data-reps="12">Agachamento sem peso</li>
+            <li data-sets="2" data-reps="10">Balanços de perna</li>
+        </ul>
+    </section>
+    <section data-id="activation" data-kind="strength" data-sets="2" data-reps="10">
+        <h3>Ativação específica</h3>
+        <p>1–2 séries leves do primeiro exercício principal (2–3 min).</p>
+        <ul>
+            <li data-sets="1" data-reps="12" data-rest-seconds="45">Série leve do primeiro exercício</li>
+            <li data-sets="2" data-reps="10" data-rest-seconds="45">Ativação do exercício principal</li>
+        </ul>
+    </section>
+    <section data-id="upper-push" data-kind="strength" data-sets="3" data-reps="10">
+        <h3>Membros superiores – empurrar</h3>
+        <p>Peito (supino, crucifixo), ombros (desenvolvimento, elevação lateral) e tríceps (3–4 exercícios).</p>
+        <ul>
+            <li>Supino reto</li>
+            <li>Supino inclinado</li>
+            <li>Crucifixo com halteres</li>
+            <li>Desenvolvimento de ombros</li>
+            <li>Elevação lateral</li>
+            <li>Tríceps na polia</li>
+        </ul>
+    </section>
+    <section data-id="upper-pull" data-kind="strength" data-sets="3" data-reps="10">
+        <h3>Membros superiores – puxar</h3>
+        <p>Costas (puxada, remada) e bíceps (rosca direta, martelo) (3–4 exercícios).</p>
+        <ul>
+            <li>Puxada frontal</li>
+            <li>Remada baixa</li>
+            <li>Remada curvada</li>
+            <li>Rosca direta</li>
+            <li>Rosca martelo</li>
+        </ul>
+    </section>
+    <section data-id="lower" data-kind="strength" data-sets="3" data-reps="10">
+        <h3>Membros inferiores</h3>
+        <p>Quadríceps, posteriores, glúteos e panturrilha (4–5 exercícios).</p>
+        <ul>
+            <li>Agachamento livre</li>
+            <li>Leg press 45°</li>
+            <li>Cadeira extensora</li>
+            <li>Mesa flexora</li>
+            <li>Elevação pélvica</li>
+            <li>Panturrilha em pé</li>
+        </ul>
+    </section>
+    <section data-id="core" data-kind="strength" data-sets="3" data-reps="12">
+        <h3>Core</h3>
+        <p>Prancha, ab wheel, pallof press, abdominal 90° e hiperextensão lombar (2–4 séries).</p>
+        <ul>
+            <li>Prancha</li>
+            <li>Ab wheel</li>
+            <li>Pallof press</li>
+            <li>Abdominal 90°</li>
+            <li>Hiperextensão lombar</li>
+        </ul>
+    </section>
+    <section data-id="cardio" data-kind="cardio" data-duration-seconds="900" data-speed-kmh="7">
+        <h3>Cardio</h3>
+        <p>Esteira, bike, elíptico e HIIT (10–30 min).</p>
+        <ul>
+            <li data-duration-seconds="1200" data-speed-kmh="5">Corrida na esteira</li>
+            <li data-duration-seconds="1200" data-speed-kmh="5">Bicicleta ergométrica</li>
+        </ul>
+    </section>
+</template>
+
+<template id="org-groups">
+    <ul>
+        <li data-categories="upper-push upper-pull">Membros Superiores</li>
+        <li data-categories="lower">Membros Inferiores</li>
+        <li data-categories="core">Core</li>
+        <li data-categories="cardio">Cardio</li>
+    </ul>
+</template>
+
+<template id="org-week-labels">
+    <ol>
+        <li>−4 sem.</li>
+        <li>−3 sem.</li>
+        <li>−2 sem.</li>
+        <li>−1 sem.</li>
+        <li>Atual</li>
+    </ol>
+</template>
+
+<template id="org-texts">
+    <!-- Armazenamento -->
+    <p data-text="storage-ok">Seus dados ficam salvos neste dispositivo.</p>
+    <p data-text="storage-error">Armazenamento local indisponível; evite atualizar ou fechar esta aba.</p>
+
+    <!-- Mensagens de erro -->
+    <p data-text="error-manual-empty">Digite somente o nome do exercício para adicioná-lo.</p>
+    <p data-text="error-manual-duplicate">Esse exercício já está nesta lista.</p>
+    <p data-text="error-time-format">Informe o tempo no formato mm:ss (minutos:segundos).</p>
+    <p data-text="error-save-add-empty">Adicione pelo menos um exercício para criar o próximo treino.</p>
+    <p data-text="error-no-workouts">Monte pelo menos um treino para prosseguir.</p>
+    <p data-text="error-no-schedule">Seus treinos salvos ainda não têm dias marcados. Edite um treino e escolha os dias da semana.</p>
+    <p data-text="error-no-day">Marque pelo menos um dia da semana para este treino.</p>
+
+    <!-- Tela de montagem -->
+    <p data-text="kicker-new">Novo treino</p>
+    <p data-text="kicker-editing">Editando treino salvo</p>
+ 
+    <p data-text="workout-name">Treino {{letter}} - {{groups}}</p>
+    <p data-text="workout-name-empty">Treino {{letter}} - escolha os exercícios</p>
+    <p data-text="group-default">Corpo Inteiro</p>
+    <p data-text="exercise-default-name">Exercício</p>
+    <p data-text="pick-aria-add">Adicionar {{name}}</p>
+    <p data-text="pick-aria-remove">Remover {{name}}</p>
+    <p data-text="pick-mark-on">✓</p>
+    <p data-text="pick-mark-off">+</p>
+    <p data-text="exercise-meta-timed">{{category}} · por tempo</p>
+    <p data-text="saved-meta">{{exercises}} · {{days}}</p>
+    <p data-text="saved-no-days">sem dia definido</p>
+
+    <!-- Contagens -->
+    <p data-text="count-exercises.one">{{count}} exercício</p>
+    <p data-text="count-exercises.many">{{count}} exercícios</p>
+    <p data-text="count-ready.one">{{count}} treino pronto</p>
+    <p data-text="count-ready.many">{{count}} treinos prontos</p>
+    <p data-text="count-sets.one">{{count}} série</p>
+    <p data-text="count-sets.many">{{count}} séries</p>
+    <p data-text="count-reps.one">{{count}} repetição</p>
+    <p data-text="count-reps.many">{{count}} repetições</p>
+    <p data-text="day-noun.one">treino</p>
+    <p data-text="day-noun.many">treinos</p>
+
+    <!-- Resumos de exercício -->
+    <p data-text="sets-reps">{{sets}}×{{reps}}</p>
+    <p data-text="cardio-summary">{{duration}} · {{speed}} km/h</p>
+
+    <!-- Rotina da semana -->
+    <p data-text="week-range">{{start}} — {{end}}</p>
+    <p data-text="week-hint-current">{{range}} · Semana atual</p>
+    <p data-text="day-aria">{{day}}, {{date}}, {{workouts}}</p>
+    <p data-text="day-aria-completed">{{day}}, {{date}}, {{workouts}}, treino concluído</p>
+    <p data-text="day-aria-free">sem treino programado</p>
+    <p data-text="day-check">✓</p>
+    <p data-text="session-kicker-multi">Treino {{n}} do dia · {{count}}</p>
+    <p data-text="session-summary-cardio">{{category}} · {{summary}}</p>
+    <p data-text="session-summary-strength">{{sets}} · {{reps}} · {{category}}</p>
+
+    <!-- Cronômetro -->
+    <p data-text="timer-title-cardio">Cronômetro do cardio</p>
+    <p data-text="timer-title-rest">Descanso entre séries</p>
+    <p data-text="timer-note-cardio">{{duration}} · tempo previsto</p>
+    <p data-text="timer-note-rest">{{duration}} · ajustável</p>
+    <p data-text="timer-start">Iniciar</p>
+    <p data-text="timer-pause">Pausar</p>
+    <p data-text="timer-resume">Continuar</p>
+    <p data-text="timer-done">Concluído</p>
+
+    <!-- Gráfico de progressão -->
+    <p data-text="unit-speed">km/h</p>
+    <p data-text="unit-load">kg</p>
+    <p data-text="metric-speed">Velocidade</p>
+    <p data-text="metric-load">Carga</p>
+    <p data-text="metric-value">{{number}} {{unit}}</p>
+    <p data-text="chart-delta">{{sign}}{{value}} ({{sign}}{{percent}}%)</p>
+    <p data-text="chart-point">{{label}}: {{value}}</p>
+    <p data-text="chart-aria">{{metric}} simulada de {{name}} nas últimas {{weeks}} semanas, em {{unit}}. {{points}}</p>
+</template>
+
+<!-- ======================= ESTRUTURA GERAL ======================= -->
+
+<!-- Aviso de armazenamento exibido no rodapé de todas as telas. -->
+<template id="tpl-storage-note">
+    <p class="storage-note" id="persistence-status" role="status">{{message}}</p>
+</template>
+
+<!-- ======================= TELA DE MONTAGEM DO TREINO ======================= -->
+
+<template id="tpl-setup">
+    <div class="org-top">
+        <div class="org-title">
+            <div>
+                <h1>Monte seu treino</h1>
+                <p class="subtitle">Escolha a categoria, toque nos exercícios, marque os dias da semana e salve.</p>
+            </div>
+            <slot name="back"></slot>
+        </div>
+    </div>
+    <div class="org-grid">
+        <section class="card builder" aria-labelledby="builder-title">
+            <header class="card-head"><span class="kicker">{{kicker}}</span><h2 id="builder-title">{{title}}</h2></header>
+            <form id="workout-form" novalidate>
+                <div class="picker">
+                    <slot name="categories"></slot>
+                    <div class="picks" id="catalog-list"><slot name="catalog"></slot></div>
+                    <div class="manual">
+                        <input id="manual-exercise-name" type="text" maxlength="60" placeholder="Outro exercício? Digite o nome" autocomplete="off" aria-label="Nome do exercício manual" />
+                        <button type="button" data-action="add-manual">Adicionar</button>
+                    </div>
+                </div>
+                <slot name="error"></slot>
+                <h3 class="sub-head">Exercícios do treino <small>{{exerciseCount}}</small></h3>
+                <div class="ex-list"><slot name="exercises"></slot></div>
+                <h3 class="sub-head">Dias da semana <small>Em quais dias você faz este treino?</small></h3>
+                <div class="week-pick" role="group" aria-label="Dias da semana deste treino"><slot name="days"></slot></div>
+                <slot name="save-error"></slot>
+                <div class="form-actions">
+                    <button type="button" data-action="save-add">Criar próximo treino</button>
+                    <button type="submit" class="btn-primary">Salvar e prosseguir para o treino <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                </div>
+            </form>
+        </section>
+        <aside class="card side" aria-labelledby="saved-title">
+            <header class="card-head"><span class="kicker">{{savedCount}}</span><h2 id="saved-title">Treinos já salvos</h2></header>
+            <slot name="saved"></slot>
+        </aside>
+    </div>
+</template>
+
+<template id="tpl-back-button">
+    <button type="button" data-action="cancel-setup">Voltar à rotina</button>
+</template>
+
+<template id="tpl-error">
+    <p class="msg-error" role="alert">{{message}}</p>
+</template>
+
+<template id="tpl-save-error">
+    <p class="msg-error save-error" role="alert">{{message}}</p>
+</template>
+
+<!-- Seletor de categorias -->
+<template id="tpl-category-picker">
+    <div class="chips" role="group" aria-label="Categorias de exercícios"><slot name="chips"></slot></div>
+</template>
+
+<template id="tpl-category-chip">
+    <button class="chip" type="button" data-category="{{id}}" aria-pressed="{{pressed}}" title="{{description}}">{{label}}</button>
+</template>
+
+<!-- Exercícios predefinidos da categoria aberta -->
+<template id="tpl-pick">
+    <button class="pick" type="button" data-add-exercise="{{index}}" data-category-id="{{categoryId}}" aria-pressed="{{pressed}}" aria-label="{{ariaLabel}}"><span class="pick-name">{{name}}</span><small>{{summary}}</small><span class="pick-mark" aria-hidden="true">{{mark}}</span></button>
+</template>
+
+<template id="tpl-empty-catalog">
+    <p class="empty">Não há exercícios predefinidos nesta categoria.</p>
+</template>
+
+<!-- Exercício do treino em montagem -->
+<template id="tpl-exercise-editor">
+    <article class="ex">
+        <div class="ex-top"><span class="ex-n">{{n}}</span><div class="ex-id"><strong>{{name}}</strong><small>{{meta}}</small></div><button class="icon-btn" type="button" data-remove-exercise="{{id}}" aria-label="Remover {{name}}">×</button></div>
+        <slot name="fields"></slot>
+    </article>
+</template>
+
+<template id="tpl-empty-exercises">
+    <p class="empty">Sua lista está esperando pelo primeiro exercício.</p>
+</template>
+
+<!-- Dias da semana do treino em montagem -->
+<template id="tpl-day-chip">
+    <button type="button" class="chip day-chip" data-draft-day="{{index}}" aria-pressed="{{pressed}}" aria-label="{{name}}">{{short}}</button>
+</template>
+
+<!-- Lista lateral de treinos salvos -->
+<template id="tpl-empty-saved">
+    <p class="empty">Seus treinos salvos aparecerão aqui para você conferir ou editar.</p>
+</template>
+
+<template id="tpl-saved-list">
+    <div class="saved-list"><slot name="items"></slot></div>
+</template>
+
+<template id="tpl-saved-workout">
+    <details class="saved">
+        <summary><span><strong>{{name}}</strong><small>{{meta}}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul><slot name="exercises"></slot></ul>
+        <div class="saved-actions"><button type="button" data-action="edit-workout" data-workout-id="{{id}}">Editar</button><button type="button" class="btn-danger" data-action="delete-workout" data-workout-id="{{id}}">Excluir</button></div>
+    </details>
+</template>
+
+<template id="tpl-saved-exercise">
+    <li>{{name}} <small>{{detail}}</small></li>
+</template>
+
+<!-- ======================= CAMPOS DE EDIÇÃO DO EXERCÍCIO ======================= -->
+
+<template id="tpl-fields-cardio">
+    <div class="ex-fields ex-cardio"><slot name="duration"></slot><slot name="speed"></slot></div>
+</template>
+
+<template id="tpl-fields-strength">
+    <div class="ex-fields ex-strength"><slot name="sets"></slot><slot name="reps"></slot><slot name="load"></slot><slot name="rest"></slot></div>
+</template>
+
+<template id="tpl-fields-load">
+    <div class="ex-fields ex-load"><slot name="load"></slot></div>
+</template>
+
+<template id="tpl-field-cardio-time-setup">
+    <label class="field"><span>Tempo de cardio <small>mm:ss</small></span><input class="duration-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="05:00" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="durationSeconds" aria-label="Tempo de cardio de {{name}}, em minutos e segundos" /></label>
+</template>
+
+<template id="tpl-field-cardio-time-session">
+    <label class="field"><span>Tempo do cardio <small>mm:ss</small></span><input class="duration-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="05:00" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="durationSeconds" aria-label="Tempo do cardio de {{name}}, em minutos e segundos" /></label>
+</template>
+
+<template id="tpl-field-rest">
+    <label class="field"><span>Descanso <small>mm:ss</small></span><input class="duration-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="01:30" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="restSeconds" aria-label="Descanso de {{name}}, em minutos e segundos" /></label>
+</template>
+
+<template id="tpl-field-speed">
+    <label class="field"><span>Velocidade <small>km/h</small></span><input type="number" min="{{min}}" max="{{max}}" step="0.1" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="speedKmh" aria-label="Velocidade em quilômetros por hora de {{name}}" /></label>
+</template>
+
+<template id="tpl-field-sets">
+    <label class="field"><span>Séries</span><input type="number" min="{{min}}" max="{{max}}" step="1" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="sets" aria-label="Séries de {{name}}" /></label>
+</template>
+
+<template id="tpl-field-reps">
+    <label class="field"><span>Repetições</span><input type="number" min="{{min}}" max="{{max}}" step="1" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="reps" aria-label="Repetições de {{name}}" /></label>
+</template>
+<!-- Carga em kg com botões para aumentar/diminuir -->
+<template id="tpl-field-load">
+    <div class="field"><span>Carga <small>kg</small></span><div class="num-ctl"><button type="button" data-adjust="weight" data-delta="-1" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" aria-label="Diminuir carga de {{name}}">−</button><input type="number" min="{{min}}" max="{{max}}" step="0.5" value="{{value}}" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" data-field="weight" aria-label="Carga em quilogramas de {{name}}" /><button type="button" data-adjust="weight" data-delta="1" data-source="{{source}}" data-workout-id="{{workoutId?}}" data-exercise-id="{{exerciseId}}" aria-label="Aumentar carga de {{name}}">+</button></div></div>
+</template>
+
+<!-- ======================= TELA DA ROTINA (DASHBOARD) ======================= -->
+ 
+<template id="tpl-dashboard">
+    <div class="org-top">
+        <div class="org-title">
+            <div>
+                <h1>Sua rotina da semana</h1>
+                <p class="subtitle">Escolha um dia, acompanhe o treino e registre a sessão concluída.</p>
+            </div>
+            <div class="head-actions"><button type="button" data-action="manage-workouts">Editar treinos</button><button type="button" class="btn-primary" data-action="new-workout">+ Novo treino</button></div>
+        </div>
+    </div>
+    <section class="card calendar" aria-labelledby="calendar-title">
+        <header class="cal-head">
+            <div><h2 id="calendar-title">Calendário de treino</h2><p class="hint">{{weekHint}}</p></div>
+            <div class="cal-nav"><button type="button" data-action="week-prev" aria-label="Semana anterior">←</button><button type="button" data-action="week-current" aria-label="Voltar à semana atual">•</button><button type="button" data-action="week-next" aria-label="Próxima semana">→</button></div>
+        </header>
+        <div class="days" role="group" aria-label="Selecionar dia da semana"><slot name="days"></slot></div>
+        <p class="hint cal-tip">Passe o mouse sobre um dia para ver os treinos programados.</p>
+    </section>
+    <section class="today" aria-labelledby="today-title">
+        <div class="sec-head"><div><span class="kicker">{{date}}</span><h2 id="today-title">Treino de {{day}}</h2></div></div>
+        <slot name="sessions"></slot>
+    </section>
+    <slot name="progression"></slot>
+</template>
+
+<!-- Um dia do calendário semanal (botão + lista de treinos mostrada no hover) -->
+<template id="tpl-calendar-day">
+    <div class="day"><button type="button" class="day-btn" data-day="{{index}}" aria-pressed="{{active}}" aria-label="{{label}}"><span class="day-name">{{short}}</span><span class="day-num">{{number}}</span><span class="day-meta"><slot name="meta"></slot></span><span class="day-check" aria-hidden="true">{{check}}</span></button><slot name="names"></slot></div>
+</template>
+
+<template id="tpl-day-meta-count"><b>{{count}}</b><span> {{noun}}</span></template>
+
+<template id="tpl-day-meta-free"><span>Livre</span></template>
+
+<template id="tpl-day-names">
+    <ul class="day-names" aria-hidden="true"><slot name="items"></slot></ul>
+</template>
+
+<template id="tpl-day-name">
+    <li :style="{ '--i': i }">{{ name }}</li>
+</template>
+
+<!-- Treinos do dia selecionado -->
+<template id="tpl-sessions-empty">
+    <div class="empty-box"><div><h3>Um espaço para respirar.</h3><p>Não há treino programado para {{day}} nesta semana.</p></div><button type="button" data-action="manage-workouts">Organizar treinos</button></div>
+</template>
+
+<template id="tpl-sessions">
+    <div class="sessions"><slot name="cards"></slot></div>
+</template>
+
+<template id="tpl-session">
+    <section class="card session">
+        <header class="card-head"><span class="kicker">{{kicker}}</span><h3>{{name}}</h3><p class="hint">Ajuste as métricas e use o cronômetro de cada exercício.</p></header>
+        <div class="ex-list"><slot name="exercises"></slot></div>
+    </section>
+</template>
+
+<template id="tpl-complete-open">
+    <div class="complete-row"><p>Quando terminar os treinos deste dia, marque a sessão como concluída.</p><button type="button" class="btn-primary" data-action="toggle-complete">Marcar dia como concluído ✓</button></div>
+</template>
+
+<template id="tpl-complete-done">
+    <div class="complete-row"><p>Sessão concluída. Você pode desfazer se marcou por engano.</p><button type="button" class="is-done" data-action="toggle-complete">Desfazer</button></div>
+</template>
+
+<!-- Exercício na sessão do dia: métricas editáveis + cronômetro -->
+<template id="tpl-session-exercise">
+    <article class="ex">
+        <div class="ex-top"><span class="ex-n">{{n}}</span><div class="ex-id"><strong>{{name}}</strong><small>{{summary}}</small></div></div>
+        <slot name="prescription"></slot>
+        <div class="timer"><div class="timer-read"><strong>{{timerTitle}}</strong><span class="timer-digits" data-timer-text="{{id}}">{{remaining}}</span><small class="timer-note">{{note}}</small></div><progress max="100" value="{{progress}}" data-timer-bar="{{id}}" aria-label="Progresso do cronômetro de {{name}}"></progress><slot name="rest"></slot><div class="timer-btns"><button type="button" class="btn-primary" data-action="timer-toggle" data-workout-id="{{workoutId}}" data-exercise-id="{{id}}">{{toggleLabel}}</button><button type="button" data-action="timer-reset" data-workout-id="{{workoutId}}" data-exercise-id="{{id}}">Zerar</button></div></div>
+    </article>
+</template>
+
+<!-- ======================= PROGRESSÃO DE CARGA ======================= -->
+
+<template id="tpl-progression">
+    <section class="progression" aria-labelledby="progression-title">
+        <div class="sec-head"><div><span class="kicker">Últimas {{weeks}} semanas · {{day}}</span><h2 id="progression-title">Progressão de carga</h2></div></div>
+        <div class="stats-list"><slot name="blocks"></slot></div>
+        <p class="hint">Valores demonstrativos, não são um histórico real de treinos. Exercícios de cardio mostram velocidade em km/h; os demais, carga em kg.</p>
+    </section>
+</template>
+
+<template id="tpl-progression-empty">
+    <p class="empty-box">Não há treino em {{day}}. Escolha, no calendário, um dia com treino para ver as estatísticas.</p>
+</template>
+
+<template id="tpl-stats">
+    <article class="card stats" data-stats="{{id}}">
+        <header class="stats-head"><div><span class="kicker">{{workoutName}} · {{day}}</span><h3>Estatísticas do Treino {{n}}</h3></div><slot name="select"></slot></header>
+        <div class="chart-host" data-chart data-workout-id="{{id}}"><slot name="chart"></slot></div>
+    </article>
+</template>
+
+<!-- ======================= GRÁFICO DE LINHA ======================= -->
+<template id="tpl-stats-select">
+    <label class="field stats-select"><span>Exercício</span><select data-progress-select data-workout-id="{{id}}" aria-label="Exercício exibido no gráfico de {{name}}"></select></label>
+</template>
+
+<template id="tpl-stats-option">
+    <option value="{{id}}">{{name}}</option>
+</template>
+
+<template id="tpl-stats-empty">
+    <p class="empty">Este treino ainda não tem exercícios.</p>
+</template>
+
+<template id="tpl-chart">
+    <div class="chart">
+        <ul class="kpis"><li><small>Há 4 semanas</small><strong>{{first}}</strong></li><li><small>Atual</small><strong>{{last}}</strong></li><li><small>Variação</small><strong class="{{deltaClass}}">{{delta}}</strong></li></ul>
+        <svg role="img" aria-label="{{ariaLabel}}"><slot name="grid"></slot><text class="axis axis-unit" :x="{{left}}" y="10">{{unit}}</text><path class="area" :d="{{area}}"></path><path class="line" :d="{{line}}" pathLength="1" fill="none"></path><slot name="dots"></slot></svg>
+    </div>
+</template>
+
+<template id="tpl-chart-grid">
+    <svg><line class="grid" :x1="{{x1}}" :x2="{{x2}}" :y1="{{y}}" :y2="{{y}}"></line><text class="axis" :x="{{labelX}}" :y="{{labelY}}" text-anchor="end">{{label}}</text></svg>
+</template>
+
+<template id="tpl-chart-dot">
+    <svg>
+        <g class="dot" :style="{ '--i': i }">
+            <circle :cx="x" :cy="y" r="5"></circle>
+            <title>{{ label }}: {{ value }}</title>
+        </g>
+        <text class="axis" :x="x" :y="labelY" text-anchor="middle">{{ label }}</text>
+    </svg>
+</template>
+
+<!-- ======================= DIÁLOGO DE CONFIRMAÇÃO ======================= -->
+
+<template id="tpl-delete-dialog">
+    <dialog class="confirm-dialog"><form method="dialog" class="confirm-box"><h2 class="confirm-title">Excluir treino?</h2><p class="confirm-text">“{{name}}” será excluído e também removido dos dias planejados.</p><div class="confirm-actions"><button type="submit" value="cancel">Cancelar</button><button type="submit" value="ok" class="btn-danger">Excluir</button></div></form></dialog>
+</template>
 </body>
 </html>
