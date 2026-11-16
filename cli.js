@@ -236,7 +236,7 @@ const MENU = `
   3) Remover item            0) Sair
 ╚═══════════════════════════════════════════════════╝`;
 
-const ACOES = { 1: registrar, 2: mostrarDiario, 3: remover, 4: mostrarResumo, 5: cadastrar, 6: ajustarMetas };
+const ACOES = { 1: registrar, 2: mostrarDiario, 3: remover, 4: cadastrar, 5: ajustarMetas };
 
 async function principal() {
   carregarDados();
