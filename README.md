@@ -35,10 +35,9 @@ saber como você está em relação às metas:
   Gordura      [███░░░░░░░░░░░░░] 21%    14 / 70g  (faltam 56g)
 
 ╔══════════ Bora Fit — Diário Nutricional ══════════╗
-  1) Registrar refeição      4) Resumo do dia
-  2) Ver diário              5) Cadastrar alimento
-  3) Remover item            6) Ajustar metas
-  0) Sair
+  1) Registrar refeição      4) Cadastrar alimento
+  2) Ver diário              5) Ajustar metas
+  3) Remover item            0) Sair
 ╚═══════════════════════════════════════════════════╝
 ```
 
@@ -51,9 +50,8 @@ Quando uma meta é ultrapassada, a linha passa a mostrar `(passou X)` no lugar d
 | **1) Registrar refeição** | Lista os alimentos disponíveis; você escolhe pelo número (ou digitando o nome) e informa a quantidade em gramas. Os nutrientes são calculados por regra de três a partir dos valores por 100 g. |
 | **2) Ver diário** | Mostra cada item consumido hoje, com quantidade, calorias e macros. |
 | **3) Remover item** | Mostra o diário e remove o item pelo número. Enter cancela. |
-| **4) Resumo do dia** | Mostra o consumido, a meta e o saldo de cada nutriente. |
-| **5) Cadastrar alimento** | Adiciona um novo alimento com calorias e macros por 100 g. |
-| **6) Ajustar metas** | Altera as metas diárias. Enter mantém o valor atual. |
+| **4) Cadastrar alimento** | Adiciona um novo alimento com calorias e macros por 100 g. |
+| **5) Ajustar metas** | Altera as metas diárias. Enter mantém o valor atual. |
 | **0) Sair** | Encerra o programa. `Ctrl+D` também sai normalmente. |
 
 Números aceitam vírgula ou ponto (`12,5` ou `12.5`).
