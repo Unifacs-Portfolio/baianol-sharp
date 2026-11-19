@@ -30,6 +30,23 @@ export const SyntaxKind = {
 }
 
 /**
+ * Palavras reservadas do subdialeto Baianol (hardcoded).
+ * Integradas de uma única vez ao vocabulário que o lexer já possui.
+ */
+const PALAVRAS_CHAVE = {
+    pense: 100,
+    bote: 101,
+    meu_rei: 102,
+    oxente: 103,
+    vixe: 104,
+    tome: 105,
+    se_ligue: 106,
+    deu_ruim: 107
+}
+
+Object.assign(SyntaxKind, PALAVRAS_CHAVE)
+
+/**
  * @typedef {Object} Posicao
  * @property {number} linha A linha em que o token começa (baseada em 1).
  * @property {number} coluna A coluna em que o token começa (baseada em 1).
@@ -43,27 +60,17 @@ export const SyntaxKind = {
  */
 
 /**
- * @typedef {Object} EspecificacaoLinguagem
- * @property {string[]} palavrasChave Lista de palavras reservadas da linguagem.
- */
-
-/**
- * Analisador Léxico Dinâmico
+ * Analisador Léxico
  * @param {string} codigoFonte A string contendo o código-fonte.
- * @param {EspecificacaoLinguagem} especificacoes Configurações do vocabulário.
  * @returns {Token[]} Uma matriz de tokens identificados.
  */
-export function analisadorLexico(codigoFonte, especificacoes) {
+export function analisadorLexico(codigoFonte) {
     const tokens = []
     const tamanho = codigoFonte.length
 
     let cursor = 0
     let linhaAtual = 1
     let colunaAtual = 1
-
-    if (especificacoes.palavrasChave) {
-        Object.assign(SyntaxKind, especificacoes.palavrasChave)
-    }
 
     function avancar() {
         const code = codigoFonte.charCodeAt(cursor)
