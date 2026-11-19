@@ -1,11 +1,6 @@
-import fs from 'node:fs/promises'
 import { analisadorLexico } from './Analisadores/analisador_lexico.js'
 import { analisadorSintatico, astParaMermaid } from './Analisadores/analisador_sintatico.js'
 import { abrirDiagramaNoNavegador } from './Diagrama/visualizador_mermaid.js'
-
-
-const filePath = new URL('./subdialeto_baianol.json', import.meta.url)
-const especificacoes = JSON.parse(await fs.readFile(filePath, { encoding: 'utf8' }))
 
 // ==========================================
 // Exemplo de uso
@@ -21,7 +16,7 @@ const codigoDeExemplo = `
   }
 `
 // 1. Análise léxica: código-fonte -> tokens
-const tokens = analisadorLexico(codigoDeExemplo, especificacoes)
+const tokens = analisadorLexico(codigoDeExemplo)
 
 // 2. Análise sintática: tokens -> AST
 const ast = analisadorSintatico(tokens)
