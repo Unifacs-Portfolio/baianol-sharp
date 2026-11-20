@@ -3,8 +3,8 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { basename, dirname, relative, resolve } from 'node:path'
 
-import { compilar } from '../CLI/compilador.js'
-import { carregarConfiguracao } from '../CLI/config.js'
+import { compilar } from '../cli/compilador.js'
+import { carregarConfiguracao } from '../cli/config.js'
 
 const USO = `Uso:
   bsc <arquivo.bs> [outro.bs ...] [-o <arquivo.js>]   compila .bs para .js
@@ -102,7 +102,7 @@ function caminhoSaida(entrada, opcoes, config) {
     return resolve(config.diretorio, outDir, relativo.replace(/\.bs$/i, '.js'))
 }
 
-/** Equivalente ao tsc: lê o fonte, valida e grava o JavaScript gerado. */
+/** Lê o fonte, valida e grava o JavaScript gerado. */
 async function principal(argv = process.argv.slice(2)) {
     const opcoes = interpretarArgumentos(argv)
 

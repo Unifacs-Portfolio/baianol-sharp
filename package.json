@@ -11,7 +11,7 @@
     "bsx": "./bin/bsx.js"
   },
   "exports": {
-    "./register": "./CLI/register.js"
+    "./register": "./cli/register.js"
   },
   "scripts": {
     "bsc": "node ./bin/bsc.js",

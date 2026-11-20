@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const REGISTER = fileURLToPath(new URL('../CLI/register.js', import.meta.url))
+const REGISTER = fileURLToPath(new URL('../cli/register.js', import.meta.url))
 
 const USO = `Uso:
   bsx <arquivo.bs> [argumentos...]   compila em memória e executa direto
@@ -17,7 +17,7 @@ function tratarErro(erro) {
     process.exitCode = 1
 }
 
-/** Equivalente ao tsx: registra o loader e deixa o Node executar o .bs direto. */
+/** Registra o loader e deixa o Node executar o .bs direto. */
 async function principal(argv = process.argv.slice(2)) {
     const [primeiro, ...resto] = argv
 

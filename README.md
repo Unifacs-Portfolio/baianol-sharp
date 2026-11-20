@@ -1,6 +1,6 @@
-# Baianol
+# Baianol#
 
-Compilador e executor da linguagem Baianol (arquivos `.bs`), com uma interface inspirada nas ferramentas do TypeScript.
+Compilador e executor da linguagem Baianol# (arquivos `.bs`).
 
 ## Requisitos
 
@@ -14,14 +14,14 @@ npm link          # atalhos globais apontando para este repositório
 npm install -g .  # instalação global a partir do código local
 ```
 
-Após isso, os comandos `bsc` e `bsx` ficam disponíveis no terminal. Dentro de outro projeto, use `npx bsc` / `npx bsx` ou `npm run bsc` / `npm run bsx` neste repositório.
+Após isso, os comandos `bsc` e `bsx` ficam disponíveis no terminal. Neste repositório, use também `npm run bsc` / `npm run bsx`.
 
 ## Comandos
 
-| TypeScript | Baianol | Função |
-| --- | --- | --- |
-| `tsc arquivo.ts` | `bsc arquivo.bs` | gera o JavaScript (`arquivo.js`) |
-| `tsx arquivo.ts` | `bsx arquivo.bs` | compila em memória e executa direto |
+| Ação | Comando |
+| --- | --- |
+| Compilar `.bs` em `.js` | `bsc arquivo.bs` |
+| Compilar em memória e executar | `bsx arquivo.bs` |
 
 ### `bsc` — compilar
 
@@ -51,7 +51,7 @@ bsx src/app.bs                       # executa sem gerar arquivo
 bsx src/app.bs arg1 arg2             # argumentos repassados ao programa
 ```
 
-O `bsx` inicia o Node com o hook de `.bs` registrado. O código é transformado em memória — não há arquivo temporário nem processo de compilação separado. O `process.exitCode` do programa é propagado.
+O `bsx` inicia o Node com o hook de `.bs` registrado. O código é transformado em memória — não há arquivo temporário nem compilação em etapa separada. O `process.exitCode` do programa é propagado.
 
 ## Loader do Node
 
@@ -65,9 +65,9 @@ O loader usa `module.registerHooks()` (substituto de `module.register()`, deprec
 
 ## `bsconfig.json`
 
-O `bsc` procura um `bsconfig.json` no diretório atual e nos diretórios acima, como o `tsc` faz com o `tsconfig.json`. O `bsx` ignora a configuração e sempre executa.
+O `bsc` procura um `bsconfig.json` no diretório atual e nos diretórios acima. O `bsx` ignora a configuração e sempre executa.
 
-```jsonc
+```json
 {
   "compilerOptions": {
     "outDir": "dist",
@@ -83,7 +83,7 @@ O `bsc` procura um `bsconfig.json` no diretório atual e nos diretórios acima, 
 - `noEmit`: valida o código sem gravar arquivos.
 - `files`: compilados quando `bsc` é chamado sem arquivos na linha de comando.
 
-Comentários (`//`, `/* */`) e vírgulas finais são aceitos. Veja `bsconfig.example.json`.
+O arquivo é JSON válido, sem comentários. Veja `bsconfig.example.json`.
 
 ## Como funciona
 
@@ -96,7 +96,7 @@ arquivo.bs
    -> bsc: writeFile(.js)  |  bsx: hook load() devolve a string ao Node
 ```
 
-A pipeline compartilhada fica em `CLI/compilador.js`. Ela é síncrona para poder ser reutilizada pelo hook `load()`.
+A pipeline compartilhada fica em `cli/compilador.js`. Ela é síncrona para poder ser reutilizada pelo hook `load()`.
 
 ## Estrutura do projeto
 
@@ -105,14 +105,11 @@ A pipeline compartilhada fica em `CLI/compilador.js`. Ela é síncrona para pode
 | `Analisadores/analisador_lexico.js` | Lexer e vocabulário `SyntaxKind` (palavras-chave do subdialeto). |
 | `Analisadores/analisador_sintatico.js` | Parser descendente recursivo e conversão da AST para Mermaid. |
 | `Transpilador/gerador_js.js` | **Pendente**: `gerarJS(ast) => string`. |
-| `CLI/compilador.js` | Pipeline `.bs` → tokens → AST → JS. |
-| `CLI/config.js` | Leitura e normalização do `bsconfig.json`. |
-| `CLI/register.js` | Hook `load()` de `.bs` registrado com `registerHooks()`. |
+| `cli/compilador.js` | Pipeline `.bs` → tokens → AST → JS. |
+| `cli/config.js` | Leitura e normalização do `bsconfig.json`. |
+| `cli/register.js` | Hook `load()` de `.bs` registrado com `registerHooks()`. |
 | `bin/bsc.js` | Comando `bsc`: argumentos, configuração, cálculo do destino e gravação. |
 | `bin/bsx.js` | Comando `bsx`: inicia o Node com o hook e executa o `.bs`. |
-| `main.js` | Demo: imprime a AST em Mermaid, salva `Diagrama/diagrama.html` e abre no navegador. |
-
-Rode `node main.js` para ver a demonstração de AST/Mermaid.
 
 ## Gerador de JavaScript
 
@@ -121,5 +118,4 @@ A CLI já cuida de ler, analisar, gravar e executar. Falta implementar `gerarJS(
 ## Histórico desta branch
 
 - O comando antigo `baianol build` / `baianol run` foi removido em favor de `bsc` / `bsx`.
-- A abertura do navegador no demo Mermaid trocou `exec()` (string de shell) por `spawn()` com argumentos, sem interpolação de shell.
 - `module.register()` foi substituído por `module.registerHooks()`.

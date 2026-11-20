@@ -1,11 +1,9 @@
 {
-  // Mesmo formato do tsconfig.json, com comentários e vírgulas finais.
   "compilerOptions": {
-    "outDir": "dist",     // destino dos .js gerados pelo bsc
-    "rootDir": "src",     // base para manter a estrutura de pastas dentro de outDir
-    "noEmit": false       // true apenas valida o código, sem gravar .js
+    "outDir": "dist",
+    "rootDir": "src",
+    "noEmit": false
   },
-  // Usado quando `bsc` é chamado sem arquivos na linha de comando.
   "files": [
     "src/exemplo.bs"
   ]
