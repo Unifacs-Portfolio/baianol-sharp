@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { foiExecutadoDiretamente, tratarErro } from '../CLI/main.js'
-import { principal as bsc } from './bsc.js'
-import { principal as bsx } from './bsx.js'
+import { tratarErro } from '../CLI/main.js'
+import { principal as bsc } from '../CLI/bsc.js'
+import { principal as bsx } from '../CLI/bsx.js'
 
 const USO = `Uso:
   baianol build <arquivo.bs> [-o <arquivo.js>]   alias de bsc
@@ -12,8 +12,7 @@ const USO = `Uso:
 
 Use bsc e bsx diretamente para uma interface mais próxima de tsc/tsx.`
 
-/** Mantém os comandos antigos como atalhos para bsc e bsx. */
-export async function principal(argv = process.argv.slice(2)) {
+async function principal(argv = process.argv.slice(2)) {
     const [comando, ...argumentos] = argv
 
     if (!comando || comando === '--help' || comando === '-h') {
@@ -34,6 +33,4 @@ export async function principal(argv = process.argv.slice(2)) {
     process.exitCode = 1
 }
 
-if (foiExecutadoDiretamente(import.meta.url)) {
-    principal().catch((erro) => tratarErro('baianol', erro))
-}
+principal().catch((erro) => tratarErro('baianol', erro))
