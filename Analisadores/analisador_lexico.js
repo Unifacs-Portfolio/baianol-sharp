@@ -53,7 +53,11 @@ const PALAVRAS_CHAVE = {
     paia: 109,       // false
     liso: 110,       // null
     namoral: 111,    // new
-    criatura: 112    // this
+    criatura: 112,   // this
+    leseira: 113,    // async
+    perainda: 114,   // await
+    bora: 115,       // continue
+    friza: 116       // break
 }
 
 Object.assign(SyntaxKind, PALAVRAS_CHAVE)
