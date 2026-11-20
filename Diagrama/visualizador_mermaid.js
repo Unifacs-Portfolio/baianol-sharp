@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises'
-import { exec } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 /**
@@ -63,21 +63,21 @@ ${codigoEscapado}
     const caminho = fileURLToPath(new URL(`./${nomeArquivo}`, import.meta.url))
     await fs.writeFile(caminho, html, { encoding: 'utf8' })
 
-    // Passo 4: abre no navegador (o comando muda conforme o sistema operacional)
+    // Passo 4: abre no navegador sem passar por shell (evita injeção no caminho)
     let comando
     if (process.platform === 'win32') {
-        comando = `start "" "${caminho}"`
+        comando = 'explorer.exe'
     } else if (process.platform === 'darwin') {
-        comando = `open "${caminho}"`
+        comando = 'open'
     } else {
-        comando = `xdg-open "${caminho}"`
+        comando = 'xdg-open'
     }
 
-    exec(comando, (erro) => {
-        if (erro) {
-            console.log(`Não consegui abrir o navegador sozinho. Abra manualmente: ${caminho}`)
-        }
+    const navegador = spawn(comando, [caminho], { detached: true, stdio: 'ignore' })
+    navegador.on('error', () => {
+        console.log(`Não consegui abrir o navegador sozinho. Abra manualmente: ${caminho}`)
     })
+    navegador.unref()
 
     return caminho
 }

@@ -109,7 +109,7 @@ export async function principal(argv = process.argv.slice(2)) {
     const noEmit = opcoes.noEmit || config.compilerOptions.noEmit === true
 
     for (const arquivo of arquivos) {
-        const js = await compilar(arquivo)
+        const js = compilar(arquivo)
 
         if (noEmit) continue
 

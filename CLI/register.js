@@ -1,4 +1,7 @@
-import { register } from 'node:module'
+import { registerHooks } from 'node:module'
 
-// Registra o hook de .bs para que `node --import <register> arquivo.bs` funcione.
-register(new URL('./loader.js', import.meta.url))
+import { load } from './loader.js'
+
+// registerHooks() é o substituto de module.register(), deprecado no Node 25.9.
+// Registrado via --import, ativa antes mesmo do entry point .bs ser carregado.
+registerHooks({ load })
