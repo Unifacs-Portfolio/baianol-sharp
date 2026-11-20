@@ -8,23 +8,37 @@ import { abrirDiagramaNoNavegador } from './Diagrama/visualizador_mermaid.js'
 
 const codigoDeExemplo = `
   meu_rei calcularIdade(idade) {
-    oxente (idade >= 18) {
-        tome "Pode entrar, meu rei!";
+    receba mensagem;
+    oxente (idade >= 18 && idade !== 0) {
+        mensagem = "Pode entrar, meu rei!";
     } vixe {
-        tome "Ainda não, pivete!";
+        mensagem = "Ainda não, pivete!";
     }
+    tome mensagem;
+  }
+
+  receba usuario, status, resultado;
+  usuario = namoral Pessoa(20, massa);
+  criatura.ativo = liso;
+  status = usuario.situacao;
+  resultado = usuario.verificar("ok", 0x10);
+  resultado = calcularIdade(20);
+
+  paletada (resultado === paia || resultado == /erro/i) {
+    resultado = (1 + 2) * 3 % 2;
+    ;
   }
 `
-// 1. Análise léxica: código-fonte -> tokens
+// Análise léxica: código-fonte -> tokens
 const tokens = analisadorLexico(codigoDeExemplo)
 
-// 2. Análise sintática: tokens -> AST
+// Análise sintática: tokens -> AST
 const ast = analisadorSintatico(tokens)
 
-// 3. AST -> código Mermaid
+// AST -> código Mermaid
 const diagrama = astParaMermaid(ast)
 console.log(diagrama)
 
-// 4. Gera o diagrama.html e abre no navegador
+// Gera o diagrama.html e abre no navegador
 const caminho = await abrirDiagramaNoNavegador(diagrama)
 console.log(`\nDiagrama salvo em: ${caminho}`)
