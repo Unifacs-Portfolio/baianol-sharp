@@ -7,7 +7,7 @@
  *   - `ast` é a árvore devolvida por analisadorSintatico(tokens).
  *   - o retorno deve ser o código JavaScript correspondente ao programa.
  *
- * A CLI (bin/baianol.js) já faz: leitura do .bs -> léxico -> sintático -> gerarJS.
+ * A CLI (bin/bsc.js e bin/bsx.js) já faz: leitura do .bs -> léxico -> sintático -> gerarJS.
  */
 export function gerarJS(ast) {
     void ast
