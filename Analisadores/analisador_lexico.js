@@ -57,7 +57,10 @@ const PALAVRAS_CHAVE = {
     leseira: 113,    // async
     perainda: 114,   // await
     bora: 115,       // continue
-    friza: 116       // break
+    friza: 116,      // break
+    receba: 117,     // var
+    adiante: 118,    // for
+    paletada: 119    // while
 }
 
 Object.assign(SyntaxKind, PALAVRAS_CHAVE)
