@@ -107,10 +107,9 @@ A pipeline compartilhada fica em `CLI/compilador.js`. Ela é síncrona para pode
 | `Transpilador/gerador_js.js` | **Pendente**: `gerarJS(ast) => string`. |
 | `CLI/compilador.js` | Pipeline `.bs` → tokens → AST → JS. |
 | `CLI/config.js` | Leitura e normalização do `bsconfig.json`. |
-| `CLI/saida.js` | Cálculo do caminho dos arquivos gerados. |
-| `CLI/bsc.js`, `CLI/bsx.js` | Implementação dos comandos. |
-| `CLI/loader.js`, `CLI/register.js` | Hook de carregamento de `.bs` no Node. |
-| `bin/bsc.js`, `bin/bsx.js` | Executáveis declarados em `bin` no `package.json`. |
+| `CLI/register.js` | Hook `load()` de `.bs` registrado com `registerHooks()`. |
+| `bin/bsc.js` | Comando `bsc`: argumentos, configuração, cálculo do destino e gravação. |
+| `bin/bsx.js` | Comando `bsx`: inicia o Node com o hook e executa o `.bs`. |
 | `main.js` | Demo: imprime a AST em Mermaid, salva `Diagrama/diagrama.html` e abre no navegador. |
 
 Rode `node main.js` para ver a demonstração de AST/Mermaid.
