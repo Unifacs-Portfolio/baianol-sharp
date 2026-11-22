@@ -46,7 +46,7 @@ const PALAVRAS_CHAVE = {
     meu_rei: 102,    // function
     oxente: 103,     // if
     vixe: 104,       // else
-    tome: 105,       // tome
+    tome: 105,       // return
     se_ligue: 106,   // try
     deu_ruim: 107,   // catch
     massa: 108,      // true
