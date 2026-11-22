@@ -21,27 +21,107 @@ flowchart TD
     n1["meu_rei calcularIdade(idade)"]:::comando
     n2[["bloco"]]:::bloco
     n1 --&gt;|"corpo"| n2
-    n3["oxente (se)"]:::comando
-    n4(("#gt;=")):::operador
-    n5(["id: idade"]):::valor
-    n4 --&gt;|"esq"| n5
-    n6(["número: 18"]):::valor
-    n4 --&gt;|"dir"| n6
-    n3 --&gt;|"condição"| n4
-    n7[["bloco"]]:::bloco
-    n3 --&gt;|"então"| n7
-    n8["tome (retorno)"]:::comando
-    n9(["texto: #quot;Pode entrar, meu rei!#quot;"]):::valor
-    n8 --&gt;|"valor"| n9
-    n7 --&gt; n8
-    n10[["bloco"]]:::bloco
-    n3 --&gt;|"vixe (senão)"| n10
-    n11["tome (retorno)"]:::comando
-    n12(["texto: #quot;Ainda não, pivete!#quot;"]):::valor
-    n11 --&gt;|"valor"| n12
-    n10 --&gt; n11
+    n3["receba mensagem"]:::comando
     n2 --&gt; n3
+    n4["oxente (se)"]:::comando
+    n5(("#amp;#amp;")):::operador
+    n6(("#gt;=")):::operador
+    n7(["id: idade"]):::valor
+    n6 --&gt;|"esq"| n7
+    n8(["número: 18"]):::valor
+    n6 --&gt;|"dir"| n8
+    n5 --&gt;|"esq"| n6
+    n9(("!==")):::operador
+    n10(["id: idade"]):::valor
+    n9 --&gt;|"esq"| n10
+    n11(["número: 0"]):::valor
+    n9 --&gt;|"dir"| n11
+    n5 --&gt;|"dir"| n9
+    n4 --&gt;|"condição"| n5
+    n12[["bloco"]]:::bloco
+    n13["mensagem ="]:::comando
+    n14(["texto: #quot;Pode entrar, meu rei!#quot;"]):::valor
+    n13 --&gt;|"valor"| n14
+    n12 --&gt; n13
+    n4 --&gt;|"então"| n12
+    n15[["bloco"]]:::bloco
+    n16["mensagem ="]:::comando
+    n17(["texto: #quot;Ainda não, pivete!#quot;"]):::valor
+    n16 --&gt;|"valor"| n17
+    n15 --&gt; n16
+    n4 --&gt;|"vixe (senão)"| n15
+    n2 --&gt; n4
+    n18["tome (retorno)"]:::comando
+    n19(["id: mensagem"]):::valor
+    n18 --&gt;|"valor"| n19
+    n1 --&gt;|"retorno"| n18
     n0 --&gt; n1
+    n20["receba usuario, status, resultado"]:::comando
+    n0 --&gt; n20
+    n21["usuario = namoral Pessoa()"]:::comando
+    n22(["número: 20"]):::valor
+    n21 --&gt;|"arg 1"| n22
+    n23(["booleano: massa"]):::valor
+    n21 --&gt;|"arg 2"| n23
+    n0 --&gt; n21
+    n24[".ativo ="]:::comando
+    n25(["criatura (this)"]):::valor
+    n24 --&gt;|"receptor"| n25
+    n26(["nulo: liso"]):::valor
+    n24 --&gt;|"valor"| n26
+    n0 --&gt; n24
+    n27["status = .situacao"]:::comando
+    n28(["id: usuario"]):::valor
+    n27 --&gt;|"receptor"| n28
+    n0 --&gt; n27
+    n29["resultado = .verificar()"]:::comando
+    n30(["id: usuario"]):::valor
+    n29 --&gt;|"receptor"| n30
+    n31(["texto: #quot;ok#quot;"]):::valor
+    n29 --&gt;|"arg 1"| n31
+    n32(["número: 16"]):::valor
+    n29 --&gt;|"arg 2"| n32
+    n0 --&gt; n29
+    n33["resultado = calcularIdade()"]:::comando
+    n34(["número: 20"]):::valor
+    n33 --&gt;|"arg 1"| n34
+    n0 --&gt; n33
+    n35["paletada (enquanto)"]:::comando
+    n36(("||")):::operador
+    n37(("===")):::operador
+    n38(["id: resultado"]):::valor
+    n37 --&gt;|"esq"| n38
+    n39(["booleano: paia"]):::valor
+    n37 --&gt;|"dir"| n39
+    n36 --&gt;|"esq"| n37
+    n40(("==")):::operador
+    n41(["id: resultado"]):::valor
+    n40 --&gt;|"esq"| n41
+    n42(["regex: /erro/i"]):::valor
+    n40 --&gt;|"dir"| n42
+    n36 --&gt;|"dir"| n40
+    n35 --&gt;|"condição"| n36
+    n43[["bloco"]]:::bloco
+    n44["resultado ="]:::comando
+    n45(("%")):::operador
+    n46(("*")):::operador
+    n47(("+")):::operador
+    n48(["número: 1"]):::valor
+    n47 --&gt;|"esq"| n48
+    n49(["número: 2"]):::valor
+    n47 --&gt;|"dir"| n49
+    n46 --&gt;|"esq"| n47
+    n50(["número: 3"]):::valor
+    n46 --&gt;|"dir"| n50
+    n45 --&gt;|"esq"| n46
+    n51(["número: 2"]):::valor
+    n45 --&gt;|"dir"| n51
+    n44 --&gt;|"valor"| n45
+    n43 --&gt; n44
+    n52["; (vazio)"]:::comando
+    n43 --&gt; n52
+    n35 --&gt;|"corpo"| n43
+    n0 --&gt; n35
 
     classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff
     classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
@@ -58,27 +138,107 @@ flowchart TD
     n1["meu_rei calcularIdade(idade)"]:::comando
     n2[["bloco"]]:::bloco
     n1 --&gt;|"corpo"| n2
-    n3["oxente (se)"]:::comando
-    n4(("#gt;=")):::operador
-    n5(["id: idade"]):::valor
-    n4 --&gt;|"esq"| n5
-    n6(["número: 18"]):::valor
-    n4 --&gt;|"dir"| n6
-    n3 --&gt;|"condição"| n4
-    n7[["bloco"]]:::bloco
-    n3 --&gt;|"então"| n7
-    n8["tome (retorno)"]:::comando
-    n9(["texto: #quot;Pode entrar, meu rei!#quot;"]):::valor
-    n8 --&gt;|"valor"| n9
-    n7 --&gt; n8
-    n10[["bloco"]]:::bloco
-    n3 --&gt;|"vixe (senão)"| n10
-    n11["tome (retorno)"]:::comando
-    n12(["texto: #quot;Ainda não, pivete!#quot;"]):::valor
-    n11 --&gt;|"valor"| n12
-    n10 --&gt; n11
+    n3["receba mensagem"]:::comando
     n2 --&gt; n3
+    n4["oxente (se)"]:::comando
+    n5(("#amp;#amp;")):::operador
+    n6(("#gt;=")):::operador
+    n7(["id: idade"]):::valor
+    n6 --&gt;|"esq"| n7
+    n8(["número: 18"]):::valor
+    n6 --&gt;|"dir"| n8
+    n5 --&gt;|"esq"| n6
+    n9(("!==")):::operador
+    n10(["id: idade"]):::valor
+    n9 --&gt;|"esq"| n10
+    n11(["número: 0"]):::valor
+    n9 --&gt;|"dir"| n11
+    n5 --&gt;|"dir"| n9
+    n4 --&gt;|"condição"| n5
+    n12[["bloco"]]:::bloco
+    n13["mensagem ="]:::comando
+    n14(["texto: #quot;Pode entrar, meu rei!#quot;"]):::valor
+    n13 --&gt;|"valor"| n14
+    n12 --&gt; n13
+    n4 --&gt;|"então"| n12
+    n15[["bloco"]]:::bloco
+    n16["mensagem ="]:::comando
+    n17(["texto: #quot;Ainda não, pivete!#quot;"]):::valor
+    n16 --&gt;|"valor"| n17
+    n15 --&gt; n16
+    n4 --&gt;|"vixe (senão)"| n15
+    n2 --&gt; n4
+    n18["tome (retorno)"]:::comando
+    n19(["id: mensagem"]):::valor
+    n18 --&gt;|"valor"| n19
+    n1 --&gt;|"retorno"| n18
     n0 --&gt; n1
+    n20["receba usuario, status, resultado"]:::comando
+    n0 --&gt; n20
+    n21["usuario = namoral Pessoa()"]:::comando
+    n22(["número: 20"]):::valor
+    n21 --&gt;|"arg 1"| n22
+    n23(["booleano: massa"]):::valor
+    n21 --&gt;|"arg 2"| n23
+    n0 --&gt; n21
+    n24[".ativo ="]:::comando
+    n25(["criatura (this)"]):::valor
+    n24 --&gt;|"receptor"| n25
+    n26(["nulo: liso"]):::valor
+    n24 --&gt;|"valor"| n26
+    n0 --&gt; n24
+    n27["status = .situacao"]:::comando
+    n28(["id: usuario"]):::valor
+    n27 --&gt;|"receptor"| n28
+    n0 --&gt; n27
+    n29["resultado = .verificar()"]:::comando
+    n30(["id: usuario"]):::valor
+    n29 --&gt;|"receptor"| n30
+    n31(["texto: #quot;ok#quot;"]):::valor
+    n29 --&gt;|"arg 1"| n31
+    n32(["número: 16"]):::valor
+    n29 --&gt;|"arg 2"| n32
+    n0 --&gt; n29
+    n33["resultado = calcularIdade()"]:::comando
+    n34(["número: 20"]):::valor
+    n33 --&gt;|"arg 1"| n34
+    n0 --&gt; n33
+    n35["paletada (enquanto)"]:::comando
+    n36(("||")):::operador
+    n37(("===")):::operador
+    n38(["id: resultado"]):::valor
+    n37 --&gt;|"esq"| n38
+    n39(["booleano: paia"]):::valor
+    n37 --&gt;|"dir"| n39
+    n36 --&gt;|"esq"| n37
+    n40(("==")):::operador
+    n41(["id: resultado"]):::valor
+    n40 --&gt;|"esq"| n41
+    n42(["regex: /erro/i"]):::valor
+    n40 --&gt;|"dir"| n42
+    n36 --&gt;|"dir"| n40
+    n35 --&gt;|"condição"| n36
+    n43[["bloco"]]:::bloco
+    n44["resultado ="]:::comando
+    n45(("%")):::operador
+    n46(("*")):::operador
+    n47(("+")):::operador
+    n48(["número: 1"]):::valor
+    n47 --&gt;|"esq"| n48
+    n49(["número: 2"]):::valor
+    n47 --&gt;|"dir"| n49
+    n46 --&gt;|"esq"| n47
+    n50(["número: 3"]):::valor
+    n46 --&gt;|"dir"| n50
+    n45 --&gt;|"esq"| n46
+    n51(["número: 2"]):::valor
+    n45 --&gt;|"dir"| n51
+    n44 --&gt;|"valor"| n45
+    n43 --&gt; n44
+    n52["; (vazio)"]:::comando
+    n43 --&gt; n52
+    n35 --&gt;|"corpo"| n43
+    n0 --&gt; n35
 
     classDef raiz fill:#1f2937,stroke:#111827,color:#ffffff
     classDef comando fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
