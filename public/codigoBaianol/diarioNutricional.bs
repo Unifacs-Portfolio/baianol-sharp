@@ -1,0 +1,543 @@
+receba stdin, stdout, estado, tmp;
+receba metasGlobais, consumoDiario, alimentoSelecionado, quantidadeInput;
+
+// Variáveis temporárias para cadastro de novo alimento
+receba novoNomeAlimento, novaCalAlimento, novaProtAlimento, novoCarbAlimento, novaGordAlimento;
+receba qtdAlimentosCustom;
+qtdAlimentosCustom = 0;
+
+// Slots de armazenamento para alimentos customizados (até 3 novos)
+receba custom1_nome, custom1_cal, custom1_prot, custom1_carb, custom1_gord;
+receba custom2_nome, custom2_cal, custom2_prot, custom2_carb, custom2_gord;
+receba custom3_nome, custom3_cal, custom3_prot, custom3_carb, custom3_gord;
+
+// ==========================================
+// 1. Funções Matemáticas Auxiliares
+// ==========================================
+
+meu_rei maximo(a, b) {
+    receba maior;
+    maior = b;
+    oxente (a > b) {
+        maior = a;
+    }
+    tome maior;
+}
+
+meu_rei arredondar(valor) {
+    receba resto, inteiro;
+    resto = valor % 1;
+    inteiro = valor - resto;
+    oxente (resto >= 0.5) {
+        inteiro = inteiro + 1;
+    }
+    tome inteiro;
+}
+
+meu_rei arredondarUmaCasa(valor) {
+    receba escalado, arredondado, resultado;
+    escalado = valor * 10;
+    arredondado = arredondar(escalado);
+    resultado = arredondado / 10;
+    tome resultado;
+}
+
+// ==========================================
+// 2. Construtores de Dados ('criatura')
+// ==========================================
+
+meu_rei AlimentoBase(porcaoBase, calorias, proteina, carboidrato, gordura) {
+    criatura.porcaoBase = porcaoBase;
+    criatura.calorias = calorias;
+    criatura.proteina = proteina;
+    criatura.carboidrato = carboidrato;
+    criatura.gordura = gordura;
+}
+
+meu_rei MetasDiarias(caloriasTarget, proteinaG, carboidratoG, gorduraG) {
+    criatura.caloriasTarget = caloriasTarget;
+    criatura.proteinaG = proteinaG;
+    criatura.carboidratoG = carboidratoG;
+    criatura.gorduraG = gorduraG;
+}
+
+meu_rei NutrientesCalculados(calorias, proteina, carboidrato, gordura) {
+    criatura.calorias = calorias;
+    criatura.proteina = proteina;
+    criatura.carboidrato = carboidrato;
+    criatura.gordura = gordura;
+}
+
+// ==========================================
+// 3. Base de Alimentos (Nativos + Customizados)
+// ==========================================
+
+meu_rei obterAlimentoBase(opcao) {
+    receba alimento;
+    alimento = liso;
+
+    oxente (opcao === '1') {
+        alimento = namoral AlimentoBase(100, 128, 2.5, 28.1, 0.2);
+    } vixe {
+        oxente (opcao === '2') {
+            alimento = namoral AlimentoBase(100, 76, 4.8, 13.6, 0.5);
+        } vixe {
+            oxente (opcao === '3') {
+                alimento = namoral AlimentoBase(100, 159, 32.0, 0.0, 2.5);
+            } vixe {
+                oxente (opcao === '4') {
+                    alimento = namoral AlimentoBase(100, 146, 13.3, 0.6, 9.5);
+                } vixe {
+                    oxente (opcao === '5') {
+                        alimento = namoral AlimentoBase(100, 112, 2.2, 25.4, 0.7);
+                    } vixe {
+                        oxente (opcao === '6' && qtdAlimentosCustom >= 1) {
+                            alimento = namoral AlimentoBase(100, custom1_cal, custom1_prot, custom1_carb, custom1_gord);
+                        } vixe {
+                            oxente (opcao === '7' && qtdAlimentosCustom >= 2) {
+                                alimento = namoral AlimentoBase(100, custom2_cal, custom2_prot, custom2_carb, custom2_gord);
+                            } vixe {
+                                oxente (opcao === '8' && qtdAlimentosCustom >= 3) {
+                                    alimento = namoral AlimentoBase(100, custom3_cal, custom3_prot, custom3_carb, custom3_gord);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    tome alimento;
+}
+
+meu_rei obterNomeAlimento(opcao) {
+    receba nome;
+    nome = 'Desconhecido';
+
+    oxente (opcao === '1') { nome = 'Arroz Branco Cozido'; }
+    vixe {
+        oxente (opcao === '2') { nome = 'Feijão Carioca Cozido'; }
+        vixe {
+            oxente (opcao === '3') { nome = 'Peito de Frango Grelhado'; }
+            vixe {
+                oxente (opcao === '4') { nome = 'Ovo Cozido'; }
+                vixe {
+                    oxente (opcao === '5') { nome = 'Cuscuz de Milho'; }
+                    vixe {
+                        oxente (opcao === '6' && qtdAlimentosCustom >= 1) { nome = custom1_nome; }
+                        vixe {
+                            oxente (opcao === '7' && qtdAlimentosCustom >= 2) { nome = custom2_nome; }
+                            vixe {
+                                oxente (opcao === '8' && qtdAlimentosCustom >= 3) { nome = custom3_nome; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    tome nome;
+}
+
+// ==========================================
+// 4. Regra de 3 e Cálculos Nutricionais
+// ==========================================
+
+meu_rei calcularNutrientesPorcao(dadosBase, quantidadeG) {
+    receba fator, porcaoBase;
+    receba cBase, pBase, carbBase, gBase;
+    receba calorias, proteina, carboidrato, gordura, resultado;
+
+    porcaoBase = dadosBase.porcaoBase;
+    fator = quantidadeG / porcaoBase;
+
+    cBase = dadosBase.calorias;
+    pBase = dadosBase.proteina;
+    carbBase = dadosBase.carboidrato;
+    gBase = dadosBase.gordura;
+
+    calorias = cBase * fator;
+    proteina = pBase * fator;
+    carboidrato = carbBase * fator;
+    gordura = gBase * fator;
+
+    resultado = namoral NutrientesCalculados(calorias, proteina, carboidrato, gordura);
+    tome resultado;
+}
+
+meu_rei adicionarAoConsumo(acumulado, novoConsumo) {
+    receba c1, p1, carb1, g1;
+    receba c2, p2, carb2, g2;
+    receba cTotal, pTotal, carbTotal, gTotal, resultado;
+
+    c1 = acumulado.calorias;
+    p1 = acumulado.proteina;
+    carb1 = acumulado.carboidrato;
+    g1 = acumulado.gordura;
+
+    c2 = novoConsumo.calorias;
+    p2 = novoConsumo.proteina;
+    carb2 = novoConsumo.carboidrato;
+    g2 = novoConsumo.gordura;
+
+    cTotal = c1 + c2;
+    pTotal = p1 + p2;
+    carbTotal = carb1 + carb2;
+    gTotal = g1 + g2;
+
+    resultado = namoral NutrientesCalculados(cTotal, pTotal, carbTotal, gTotal);
+    tome resultado;
+}
+
+// ==========================================
+// 5. Interface e Telas da CLI
+// ==========================================
+
+meu_rei exibirMenuPrincipal() {
+    receba log;
+    log = console.log('========================================');
+    log = console.log('        DIÁRIO NUTRICIONAL CLI          ');
+    log = console.log('========================================');
+    log = console.log('1. Registrar Alimento Consumido');
+    log = console.log('2. Ver Relatório e Saldo Diário');
+    log = console.log('3. Limpar Diário');
+    log = console.log('4. Ajustar Metas Diárias');
+    log = console.log('5. Cadastrar Novo Alimento (por 100g)');
+    log = console.log('6. Sair');
+    log = console.log('----------------------------------------');
+}
+
+meu_rei exibirListaAlimentos() {
+    receba log;
+    log = console.log('--- SELECIONE O ALIMENTO ---');
+    log = console.log('1. Arroz Branco Cozido (100g)');
+    log = console.log('2. Feijão Carioca Cozido (100g)');
+    log = console.log('3. Peito de Frango Grelhado (100g)');
+    log = console.log('4. Ovo Cozido (100g)');
+    log = console.log('5. Cuscuz de Milho (100g)');
+
+    oxente (qtdAlimentosCustom >= 1) {
+        log = console.log('6.', custom1_nome, '(100g)');
+    }
+    oxente (qtdAlimentosCustom >= 2) {
+        log = console.log('7.', custom2_nome, '(100g)');
+    }
+    oxente (qtdAlimentosCustom >= 3) {
+        log = console.log('8.', custom3_nome, '(100g)');
+    }
+
+    log = console.log('----------------------------------------');
+}
+
+meu_rei exibirRelatorio(consumido, metas) {
+    receba cConsRaw, pConsRaw, carbConsRaw, gConsRaw;
+    receba cCons, pCons, carbCons, gCons;
+    receba cTarget, pTarget, carbTarget, gTarget;
+    receba cCalc, pCalc, carbCalc, gCalc;
+    receba cSaldoRaw, pSaldoRaw, carbSaldoRaw, gSaldoRaw;
+    receba cSaldo, pSaldo, carbSaldo, gSaldo, log;
+
+    // 1. Extrai as propriedades primeiro (Seleção estrita da BNF)
+    cConsRaw = consumido.calorias;
+    pConsRaw = consumido.proteina;
+    carbConsRaw = consumido.carboidrato;
+    gConsRaw = consumido.gordura;
+
+    // 2. Passa os identificadores simples para a função
+    cCons = arredondarUmaCasa(cConsRaw);
+    pCons = arredondarUmaCasa(pConsRaw);
+    carbCons = arredondarUmaCasa(carbConsRaw);
+    gCons = arredondarUmaCasa(gConsRaw);
+
+    cTarget = metas.caloriasTarget;
+    pTarget = metas.proteinaG;
+    carbTarget = metas.carboidratoG;
+    gTarget = metas.gorduraG;
+
+    cCalc = cTarget - cCons;
+    pCalc = pTarget - pCons;
+    carbCalc = carbTarget - carbCons;
+    gCalc = gTarget - gCons;
+
+    cSaldoRaw = maximo(0, cCalc);
+    pSaldoRaw = maximo(0, pCalc);
+    carbSaldoRaw = maximo(0, carbCalc);
+    gSaldoRaw = maximo(0, gCalc);
+
+    cSaldo = arredondarUmaCasa(cSaldoRaw);
+    pSaldo = arredondarUmaCasa(pSaldoRaw);
+    carbSaldo = arredondarUmaCasa(carbSaldoRaw);
+    gSaldo = arredondarUmaCasa(gSaldoRaw);
+
+    log = console.log('========================================');
+    log = console.log('         RELATÓRIO NUTRICIONAL          ');
+    log = console.log('========================================');
+    log = console.log('CONSUMIDO:');
+    log = console.log(' Calorias:   ', cCons, 'kcal');
+    log = console.log(' Proteínas:  ', pCons, 'g');
+    log = console.log(' Carboidratos:', carbCons, 'g');
+    log = console.log(' Gorduras:   ', gCons, 'g');
+    log = console.log('----------------------------------------');
+    log = console.log('SALDO RESTANTE (META):');
+    log = console.log(' Calorias:   ', cSaldo, 'kcal /', cTarget, 'kcal');
+    log = console.log(' Proteínas:  ', pSaldo, 'g /', pTarget, 'g');
+    log = console.log(' Carboidratos:', carbSaldo, 'g /', carbTarget, 'g');
+    log = console.log(' Gorduras:   ', gSaldo, 'g /', gTarget, 'g');
+    log = console.log('========================================');
+}
+
+// ==========================================
+// 6. Fluxo Interativo (Máquina de Estados)
+// ==========================================
+
+receba novaCal, novaProt, novoCarb, novaGord;
+
+meu_rei tratarEntrada(entrada) {
+    receba texto, valorVal, invalido, dadosBase, nutrientes, log;
+    texto = entrada.trim();
+
+    oxente (estado === 1) {
+        oxente (texto === '1') {
+            estado = 2;
+            log = exibirListaAlimentos();
+            log = stdout.write('Escolha o número do alimento: ');
+        } vixe {
+            oxente (texto === '2') {
+                log = exibirRelatorio(consumoDiario, metasGlobais);
+                log = exibirMenuPrincipal();
+                log = stdout.write('Escolha uma opção (1-6): ');
+            } vixe {
+                oxente (texto === '3') {
+                    consumoDiario = namoral NutrientesCalculados(0, 0, 0, 0);
+                    log = console.log('[!] Diário de consumo foi limpo com sucesso.');
+                    log = exibirMenuPrincipal();
+                    log = stdout.write('Escolha uma opção (1-6): ');
+                } vixe {
+                    oxente (texto === '4') {
+                        estado = 4;
+                        log = console.log('--- AJUSTAR METAS DIÁRIAS ---');
+                        log = stdout.write('Digite a meta de Calorias (kcal): ');
+                    } vixe {
+                        oxente (texto === '5') {
+                            oxente (qtdAlimentosCustom >= 3) {
+                                log = console.log('[!] Limite de alimentos customizados atingido (máximo 3).');
+                                log = exibirMenuPrincipal();
+                                log = stdout.write('Escolha uma opção (1-6): ');
+                            } vixe {
+                                estado = 8;
+                                log = console.log('--- CADASTRAR NOVO ALIMENTO (POR 100g) ---');
+                                log = stdout.write('Digite o nome do alimento: ');
+                            }
+                        } vixe {
+                            oxente (texto === '6') {
+                                log = console.log('Encerrando o Diário Nutricional. Até mais!');
+                                log = stdin.pause();
+                            } vixe {
+                                log = console.log('Erro: Opção inválida.');
+                                log = stdout.write('Escolha uma opção (1-6): ');
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } vixe {
+        oxente (estado === 2) {
+            dadosBase = obterAlimentoBase(texto);
+
+            oxente (dadosBase === liso) {
+                log = console.log('Erro: Alimento não encontrado.');
+                log = stdout.write('Escolha o número do alimento: ');
+            } vixe {
+                alimentoSelecionado = dadosBase;
+                quantidadeInput = obterNomeAlimento(texto);
+                estado = 3;
+                log = stdout.write('Digite a quantidade consumida em gramas (g): ');
+            }
+        } vixe {
+            oxente (estado === 3) {
+                valorVal = Number(texto);
+                invalido = isNaN(valorVal);
+
+                oxente (texto === '' || invalido === massa || valorVal <= 0) {
+                    log = console.log('Erro: Digite uma quantidade válida maior que 0.');
+                    log = stdout.write('Digite a quantidade consumida em gramas (g): ');
+                } vixe {
+                    nutrientes = calcularNutrientesPorcao(alimentoSelecionado, valorVal);
+                    consumoDiario = adicionarAoConsumo(consumoDiario, nutrientes);
+
+                    log = console.log('[+] Adicionado com sucesso:', valorVal, 'g de', quantidadeInput);
+                    estado = 1;
+                    log = exibirMenuPrincipal();
+                    log = stdout.write('Escolha uma opção (1-6): ');
+                }
+            } vixe {
+                oxente (estado === 4) {
+                    valorVal = Number(texto);
+                    invalido = isNaN(valorVal);
+                    oxente (texto === '' || invalido === massa || valorVal <= 0) {
+                        log = console.log('Erro: Valor inválido.');
+                        log = stdout.write('Digite a meta de Calorias (kcal): ');
+                    } vixe {
+                        novaCal = valorVal;
+                        estado = 5;
+                        log = stdout.write('Digite a meta de Proteínas (g): ');
+                    }
+                } vixe {
+                    oxente (estado === 5) {
+                        valorVal = Number(texto);
+                        invalido = isNaN(valorVal);
+                        oxente (texto === '' || invalido === massa || valorVal <= 0) {
+                            log = console.log('Erro: Valor inválido.');
+                            log = stdout.write('Digite a meta de Proteínas (g): ');
+                        } vixe {
+                            novaProt = valorVal;
+                            estado = 6;
+                            log = stdout.write('Digite a meta de Carboidratos (g): ');
+                        }
+                    } vixe {
+                        oxente (estado === 6) {
+                            valorVal = Number(texto);
+                            invalido = isNaN(valorVal);
+                            oxente (texto === '' || invalido === massa || valorVal <= 0) {
+                                log = console.log('Erro: Valor inválido.');
+                                log = stdout.write('Digite a meta de Carboidratos (g): ');
+                            } vixe {
+                                novoCarb = valorVal;
+                                estado = 7;
+                                log = stdout.write('Digite a meta de Gorduras (g): ');
+                            }
+                        } vixe {
+                            oxente (estado === 7) {
+                                valorVal = Number(texto);
+                                invalido = isNaN(valorVal);
+                                oxente (texto === '' || invalido === massa || valorVal <= 0) {
+                                    log = console.log('Erro: Valor inválido.');
+                                    log = stdout.write('Digite a meta de Gorduras (g): ');
+                                } vixe {
+                                    novaGord = valorVal;
+                                    metasGlobais = namoral MetasDiarias(novaCal, novaProt, novoCarb, novaGord);
+                                    log = console.log('[!] Metas atualizadas com sucesso!');
+                                    estado = 1;
+                                    log = exibirMenuPrincipal();
+                                    log = stdout.write('Escolha uma opção (1-6): ');
+                                }
+                            } vixe {
+                                oxente (estado === 8) {
+                                    oxente (texto === '') {
+                                        log = console.log('Erro: O nome não pode ser vazio.');
+                                        log = stdout.write('Digite o nome do alimento: ');
+                                    } vixe {
+                                        novoNomeAlimento = texto;
+                                        estado = 9;
+                                        log = stdout.write('Digite as Calorias por 100g (kcal): ');
+                                    }
+                                } vixe {
+                                    oxente (estado === 9) {
+                                        valorVal = Number(texto);
+                                        invalido = isNaN(valorVal);
+                                        oxente (texto === '' || invalido === massa || valorVal < 0) {
+                                            log = console.log('Erro: Valor inválido.');
+                                            log = stdout.write('Digite as Calorias por 100g (kcal): ');
+                                        } vixe {
+                                            novaCalAlimento = valorVal;
+                                            estado = 10;
+                                            log = stdout.write('Digite as Proteínas por 100g (g): ');
+                                        }
+                                    } vixe {
+                                        oxente (estado === 10) {
+                                            valorVal = Number(texto);
+                                            invalido = isNaN(valorVal);
+                                            oxente (texto === '' || invalido === massa || valorVal < 0) {
+                                                log = console.log('Erro: Valor inválido.');
+                                                log = stdout.write('Digite as Proteínas por 100g (g): ');
+                                            } vixe {
+                                                novaProtAlimento = valorVal;
+                                                estado = 11;
+                                                log = stdout.write('Digite os Carboidratos por 100g (g): ');
+                                            }
+                                        } vixe {
+                                            oxente (estado === 11) {
+                                                valorVal = Number(texto);
+                                                invalido = isNaN(valorVal);
+                                                oxente (texto === '' || invalido === massa || valorVal < 0) {
+                                                    log = console.log('Erro: Valor inválido.');
+                                                    log = stdout.write('Digite os Carboidratos por 100g (g): ');
+                                                } vixe {
+                                                    novoCarbAlimento = valorVal;
+                                                    estado = 12;
+                                                    log = stdout.write('Digite as Gorduras por 100g (g): ');
+                                                }
+                                            } vixe {
+                                                oxente (estado === 12) {
+                                                    valorVal = Number(texto);
+                                                    invalido = isNaN(valorVal);
+                                                    oxente (texto === '' || invalido === massa || valorVal < 0) {
+                                                        log = console.log('Erro: Valor inválido.');
+                                                        log = stdout.write('Digite as Gorduras por 100g (g): ');
+                                                    } vixe {
+                                                        novaGordAlimento = valorVal;
+                                                        qtdAlimentosCustom = qtdAlimentosCustom + 1;
+
+                                                        oxente (qtdAlimentosCustom === 1) {
+                                                            custom1_nome = novoNomeAlimento;
+                                                            custom1_cal = novaCalAlimento;
+                                                            custom1_prot = novaProtAlimento;
+                                                            custom1_carb = novoCarbAlimento;
+                                                            custom1_gord = novaGordAlimento;
+                                                        } vixe {
+                                                            oxente (qtdAlimentosCustom === 2) {
+                                                                custom2_nome = novoNomeAlimento;
+                                                                custom2_cal = novaCalAlimento;
+                                                                custom2_prot = novaProtAlimento;
+                                                                custom2_carb = novoCarbAlimento;
+                                                                custom2_gord = novaGordAlimento;
+                                                            } vixe {
+                                                                oxente (qtdAlimentosCustom === 3) {
+                                                                    custom3_nome = novoNomeAlimento;
+                                                                    custom3_cal = novaCalAlimento;
+                                                                    custom3_prot = novaProtAlimento;
+                                                                    custom3_carb = novoCarbAlimento;
+                                                                    custom3_gord = novaGordAlimento;
+                                                                }
+                                                            }
+                                                        }
+
+                                                        log = console.log('[!] Alimento "', novoNomeAlimento, '" cadastrado com sucesso!');
+                                                        estado = 1;
+                                                        log = exibirMenuPrincipal();
+                                                        log = stdout.write('Escolha uma opção (1-6): ');
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+meu_rei iniciarCLI() {
+    receba log;
+
+    metasGlobais = namoral MetasDiarias(2500, 160, 300, 70);
+    consumoDiario = namoral NutrientesCalculados(0, 0, 0, 0);
+
+    stdin = process.stdin;
+    stdout = process.stdout;
+    log = stdin.setEncoding('utf8');
+
+    log = exibirMenuPrincipal();
+    estado = 1;
+    log = stdout.write('Escolha uma opção (1-6): ');
+    log = stdin.on('data', tratarEntrada);
+}
+
+tmp = iniciarCLI();
