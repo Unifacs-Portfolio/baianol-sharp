@@ -1,0 +1,270 @@
+receba stdin, stdout, estado, altura, peso, tmp;
+
+// ======================
+// Funções matemáticas
+// ======================
+
+meu_rei maximo(a, b) {
+    receba maior;
+    maior = b;
+
+    oxente (a > b) {
+        maior = a;
+    }
+
+    tome maior;
+}
+
+meu_rei arredondar(valor) {
+    receba resto, inteiro;
+    resto = valor % 1;
+    inteiro = valor - resto;
+
+    oxente (resto >= 0.5) {
+        inteiro = inteiro + 1;
+    }
+
+    tome inteiro;
+}
+
+meu_rei arredondarUmaCasa(valor) {
+    receba escalado, arredondado, resultado;
+    escalado = valor * 10;
+    arredondado = arredondar(escalado);
+    resultado = arredondado / 10;
+
+    tome resultado;
+}
+
+// =============================
+// Cálculos de Macronutrientes
+// =============================
+
+meu_rei mapearObjetivo(opcao) {
+    receba objetivo;
+    objetivo = liso;
+
+    oxente (opcao === '1') {
+        objetivo = 'perda';
+    } vixe oxente (opcao === '2') {
+        objetivo = 'manutencao';
+    } vixe oxente (opcao === '3') {
+        objetivo = 'ganho';
+    }
+
+    tome objetivo;
+}
+
+meu_rei calcularCaloriaAlvo(caloriasBase, objetivo) {
+    receba reduzida, alvo;
+    alvo = caloriasBase;
+
+    oxente (objetivo === 'perda') {
+        reduzida = caloriasBase - 300;
+        alvo = maximo(1200, reduzida);
+    } vixe oxente (objetivo === 'ganho') {
+        alvo = caloriasBase + 300;
+    }
+
+    tome alvo;
+}
+
+meu_rei obterDescricaoObjetivo(objetivo) {
+    receba descricao;
+    descricao = '';
+
+    oxente (objetivo === 'perda') {
+        descricao = 'perda de peso';
+    } vixe oxente (objetivo === 'manutencao') {
+        descricao = 'manutenção de peso';
+    } vixe oxente (objetivo === 'ganho') {
+        descricao = 'ganho de peso';
+    }
+
+    tome descricao;
+}
+
+meu_rei obterPctProteina(objetivo) {
+    receba pct;
+    pct = 0.30;
+
+    oxente (objetivo === 'ganho') {
+        pct = 0.25;
+    }
+
+    tome pct;
+}
+
+meu_rei obterPctCarbo(objetivo) {
+    receba pct;
+    pct = 0.45;
+
+    oxente (objetivo === 'ganho') {
+        pct = 0.55;
+    }
+
+    tome pct;
+}
+
+meu_rei obterPctGordura(objetivo) {
+    receba pct;
+    pct = 0.25;
+
+    oxente (objetivo === 'ganho') {
+        pct = 0.20;
+    }
+
+    tome pct;
+}
+
+meu_rei calcularAgua(pesoAtual, objetivo) {
+    receba aguaBruta, agua;
+    aguaBruta = pesoAtual * 0.035;
+
+    oxente (objetivo === 'ganho') {
+        aguaBruta = pesoAtual * 0.04;
+    }
+
+    agua = arredondarUmaCasa(aguaBruta);
+    tome agua;
+}
+
+meu_rei calcularMacroGramas(caloriaAlvo, porcentagem, kcalPorGrama) {
+    receba caloriasMacro, gramasBrutas, gramas;
+    caloriasMacro = caloriaAlvo * porcentagem;
+    gramasBrutas = caloriasMacro / kcalPorGrama;
+    gramas = arredondar(gramasBrutas);
+
+    tome gramas;
+}
+
+// =======================
+// Exibição no Terminal
+// =======================
+
+meu_rei mostrarMenuObjetivos() {
+    receba log;
+    log = console.log('\nObjetivos disponíveis:');
+    log = console.log('1. Perda de peso');
+    log = console.log('2. Manutenção de peso');
+    log = console.log('3. Ganho de peso');
+}
+
+meu_rei mostrarMenuDecisao() {
+    receba log;
+    log = console.log('O que deseja fazer agora?');
+    log = console.log('1. Ver macros para outro objetivo');
+    log = console.log('2. Fazer um cálculo totalmente novo');
+    log = console.log('3. Sair');
+    log = console.log('\n----------------------------------------\n');
+}
+
+meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual) {
+    receba caloriasBase, caloriaAlvo, descricao;
+    receba pctProteina, pctCarbo, pctGordura;
+    receba proteina, carbo, gordura, agua, log;
+
+    caloriasBase = pesoAtual * 30;
+    caloriaAlvo = calcularCaloriaAlvo(caloriasBase, objetivoAtual);
+    descricao = obterDescricaoObjetivo(objetivoAtual);
+
+    pctProteina = obterPctProteina(objetivoAtual);
+    pctCarbo = obterPctCarbo(objetivoAtual);
+    pctGordura = obterPctGordura(objetivoAtual);
+
+    proteina = calcularMacroGramas(caloriaAlvo, pctProteina, 4);
+    carbo = calcularMacroGramas(caloriaAlvo, pctCarbo, 4);
+    gordura = calcularMacroGramas(caloriaAlvo, pctGordura, 9);
+    agua = calcularAgua(pesoAtual, objetivoAtual);
+
+    log = console.log('\n----------------------------------------\n');
+    log = console.log('Com', pesoAtual, 'kg e', alturaAtual, 'cm, sua meta é:', descricao);
+    log = console.log('\n----------------------------------------\n');
+    log = console.log('--- SEU PLANO DIÁRIO ---');
+    log = console.log('Proteínas:   ', proteina, 'g');
+    log = console.log('Carboidratos:', carbo, 'g');
+    log = console.log('Gorduras:    ', gordura, 'g');
+    log = console.log('Água:        ', agua, 'L\n');
+    log = console.log('\n----------------------------------------\n');
+}
+
+// ===================
+// Fluxo Interativo
+// ===================
+
+meu_rei tratarEntrada(entrada) {
+    receba texto, valor, invalido, objetivo, log;
+
+    texto = entrada.trim();
+
+    oxente (estado === 1) {
+        valor = Number(texto);
+        invalido = isNaN(valor);
+
+        oxente (texto === '' || invalido === massa || valor < 100 || valor > 250) {
+            log = console.log('Erro: Digite uma altura válida entre 100 e 250 cm.');
+            log = stdout.write('Qual é a sua altura? (cm): ');
+        } vixe {
+            altura = valor;
+            estado = 2;
+            log = stdout.write('Qual é o seu peso? (kg): ');
+        }
+    } vixe oxente (estado === 2) {
+        valor = Number(texto);
+        invalido = isNaN(valor);
+
+        oxente (texto === '' || invalido === massa || valor < 20 || valor > 300) {
+            log = console.log('Erro: Digite um peso válido entre 20 e 300 kg.');
+            log = stdout.write('Qual é o seu peso? (kg): ');
+        } vixe {
+            peso = valor;
+            estado = 3;
+            log = mostrarMenuObjetivos();
+            log = stdout.write('Escolha o número do seu objetivo (1/2/3): ');
+        }
+    } vixe oxente (estado === 3) {
+        objetivo = mapearObjetivo(texto);
+
+        oxente (objetivo === liso) {
+            log = console.log('Erro: Selecione um objetivo válido.');
+            log = stdout.write('Escolha o número do seu objetivo (1/2/3): ');
+        } vixe {
+            log = console.log('\nCalculando...\n');
+            log = exibirPlano(altura, peso, objetivo);
+            log = mostrarMenuDecisao();
+            estado = 4;
+            log = stdout.write('\nEscolha uma opção (1/2/3): ');
+        }
+    } vixe oxente (estado === 4) {
+        oxente (texto === '1') {
+            log = console.log('\n----------------------------------------');
+            estado = 3;
+            log = mostrarMenuObjetivos();
+            log = stdout.write('Escolha o número do seu objetivo (1/2/3): ');
+        } vixe oxente (texto === '2') {
+            log = console.log('\n----------------------------------------\n');
+            estado = 1;
+            log = stdout.write('Qual é a sua altura? (cm): ');
+        } vixe {
+            log = console.log('\nEncerrando a calculadora. Até mais!\n');
+            log = stdin.pause();
+        }
+    }
+}
+
+meu_rei iniciarCLI() {
+    receba log;
+
+    stdin = process.stdin;
+    stdout = process.stdout;
+    log = stdin.setEncoding('utf8');
+
+    log = console.log('\n=== Calculadora de Macronutrientes CLI ===');
+    log = console.log('\n----------------------------------------\n');
+
+    estado = 1;
+    log = stdout.write('Qual é a sua altura? (cm): ');
+    log = stdin.on('data', tratarEntrada);
+}
+
+tmp = iniciarCLI();
