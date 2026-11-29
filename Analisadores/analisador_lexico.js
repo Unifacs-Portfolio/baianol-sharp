@@ -349,7 +349,10 @@ export function analisadorLexico(codigoFonte) {
             }
 
             const valor = codigoFonte.slice(inicio, cursor)
-            const tipo = SyntaxKind[valor] || SyntaxKind.IDENTIFICADOR
+            // Apenas palavras-chave da linguagem viram tokens reservados.
+            // Consultar SyntaxKind diretamente faria nomes como PONTO, NUMERO
+            // ou EOF serem classificados como tokens em vez de identificadores.
+            const tipo = PALAVRAS_CHAVE[valor] ?? SyntaxKind.IDENTIFICADOR
 
             tokens.push({
                 tipo,
