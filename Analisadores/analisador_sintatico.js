@@ -3,6 +3,7 @@ import { SyntaxKind } from './analisador_lexico.js'
 /**
  * @typedef {Object} NoAST
  * @property {string} tipo O tipo do nó na Árvore Sintática Abstrata (AST).
+ * @property {import('./analisador_lexico.js').Posicao} [posicao] Linha e coluna do token inicial do nó.
  */
 
 const NomesTokens = Object.fromEntries(
@@ -14,10 +15,42 @@ function nomeDoTipo(tipo) {
 }
 
 /**
+ * @param {string} bruto Conteúdo interno da string (sem as aspas externas).
+ * @returns {string} Texto com escapes interpretados.
+ */
+function desescaparTexto(bruto) {
+    let resultado = ''
+
+    for (let k = 0; k < bruto.length; k++) {
+        const ch = bruto[k]
+        if (ch === '\\' && k + 1 < bruto.length) {
+            k++
+            const prox = bruto[k]
+            switch (prox) {
+                case 'n': resultado += '\n'; break
+                case 'r': resultado += '\r'; break
+                case 't': resultado += '\t'; break
+                case 'b': resultado += '\b'; break
+                case 'f': resultado += '\f'; break
+                case 'v': resultado += '\v'; break
+                case '0': resultado += '\0'; break
+                case '\\': resultado += '\\'; break
+                case "'": resultado += "'"; break
+                case '"': resultado += '"'; break
+                default: resultado += prox; break
+            }
+        } else {
+            resultado += ch
+        }
+    }
+
+    return resultado
+}
+
+/**
  * @param {import('./analisador_lexico.js').Token[]} tokens Lista de tokens gerada pelo analisador léxico.
  * @returns {NoAST} A Árvore Sintática Abstrata (AST).
  */
-
 export function analisadorSintatico(tokens) {
     let i = 0
 
@@ -34,6 +67,60 @@ export function analisadorSintatico(tokens) {
         return token ? token.tipo : SyntaxKind.EOF
     }
 
+    // Retorna o deslocamento imediatamente após o ")" correspondente ao "(" em deslocamentoAbre
+    function indiceAposParenteses(deslocamentoAbre) {
+        let profundidade = 0
+        let k = deslocamentoAbre
+
+        while (tipoEm(k) !== SyntaxKind.EOF) {
+            if (tipoEm(k) === SyntaxKind.ABRE_PARENTESES) {
+                profundidade++
+            } else if (tipoEm(k) === SyntaxKind.FECHA_PARENTESES) {
+                profundidade--
+                if (profundidade === 0) return k + 1
+            }
+            k++
+        }
+
+        return -1
+    }
+
+    // Retorna o deslocamento imediatamente após o "]" correspondente ao "[" em deslocamentoAbre
+    function indiceAposColchetes(deslocamentoAbre) {
+        let profundidade = 0
+        let k = deslocamentoAbre
+
+        while (tipoEm(k) !== SyntaxKind.EOF) {
+            if (tipoEm(k) === SyntaxKind.ABRE_COLCHETES) {
+                profundidade++
+            } else if (tipoEm(k) === SyntaxKind.FECHA_COLCHETES) {
+                profundidade--
+                if (profundidade === 0) return k + 1
+            }
+            k++
+        }
+
+        return -1
+    }
+
+    // Avança por acessos encadeados do tipo matriz[i][j]
+    function indiceAposColchetesEncadeados(deslocamentoAbre) {
+        let k = deslocamentoAbre
+        while (tipoEm(k) === SyntaxKind.ABRE_COLCHETES) {
+            k = indiceAposColchetes(k)
+            if (k === -1) return -1
+        }
+        return k
+    }
+
+    function verificarOperadorDesconhecido(token = tokenAtual()) {
+        if (token && token.tipo === SyntaxKind.OPERADOR_DESCONHECIDO) {
+            throw new Error(
+                `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: operador desconhecido "${token.valor}".`
+            )
+        }
+    }
+
     // esperar() valida, avança o cursor e devolve o token consumido
     function esperar(tipo) {
         const token = tokenAtual()
@@ -43,6 +130,7 @@ export function analisadorSintatico(tokens) {
                 `Erro sintático na Linha ${linha}: esperado ${nomeDoTipo(tipo)}, mas o programa terminou.`
             )
         }
+        verificarOperadorDesconhecido(token)
         if (token.tipo !== tipo) {
             throw new Error(
                 `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: esperado ${nomeDoTipo(tipo)}, encontrado ${nomeDoTipo(token.tipo)} (${token.valor}).`
@@ -67,11 +155,24 @@ export function analisadorSintatico(tokens) {
         )
     }
 
-    function comecaPrimaryExpression() {
-        const tipo = tipoEm(0)
+    function comecaDeclaracaoVariavel(tipo = tipoEm(0)) {
+        return (
+            tipo === SyntaxKind.receba ||
+            tipo === SyntaxKind.bote ||
+            tipo === SyntaxKind.pense
+        )
+    }
+
+    function comecaExpressao(tipo = tipoEm(0)) {
         return (
             tipo === SyntaxKind.criatura ||
             tipo === SyntaxKind.IDENTIFICADOR ||
+            tipo === SyntaxKind.ABRE_PARENTESES ||
+            tipo === SyntaxKind.ABRE_COLCHETES ||
+            tipo === SyntaxKind.namoral ||
+            tipo === SyntaxKind.perainda ||
+            tipo === SyntaxKind.SOMA ||
+            tipo === SyntaxKind.SUBTRACAO ||
             comecaLiteral(tipo)
         )
     }
@@ -80,17 +181,30 @@ export function analisadorSintatico(tokens) {
         const tipo = tipoEm(0)
         return (
             tipo === SyntaxKind.ABRE_CHAVES ||
-            tipo === SyntaxKind.receba ||
+            comecaDeclaracaoVariavel(tipo) ||
             tipo === SyntaxKind.PONTO_VIRGULA ||
             tipo === SyntaxKind.oxente ||
             tipo === SyntaxKind.paletada ||
+            tipo === SyntaxKind.adiante ||
+            tipo === SyntaxKind.se_ligue ||
+            tipo === SyntaxKind.bora ||
+            tipo === SyntaxKind.friza ||
+            tipo === SyntaxKind.tome ||
+            tipo === SyntaxKind.perainda ||
             tipo === SyntaxKind.criatura ||
             tipo === SyntaxKind.IDENTIFICADOR
         )
     }
 
+    function comecaDeclaracaoFuncao() {
+        return (
+            tipoEm(0) === SyntaxKind.meu_rei ||
+            (tipoEm(0) === SyntaxKind.leseira && tipoEm(1) === SyntaxKind.meu_rei)
+        )
+    }
+
     function comecaSourceElement() {
-        return tipoEm(0) === SyntaxKind.meu_rei || comecaStatement()
+        return comecaDeclaracaoFuncao() || comecaStatement()
     }
 
     // ==========================================
@@ -99,7 +213,10 @@ export function analisadorSintatico(tokens) {
 
     // Program ::= ( SourceElements )? <EOF>
     function program() {
+        const tokenInicio = tokenAtual()
         const elementos = comecaSourceElement() ? sourceElements() : []
+
+        verificarOperadorDesconhecido()
 
         if (tipoEm(0) !== SyntaxKind.EOF) {
             const sobra = tokenAtual()
@@ -110,7 +227,8 @@ export function analisadorSintatico(tokens) {
 
         return {
             tipo: 'programa',
-            comandos: elementos
+            comandos: elementos,
+            posicao: tokenInicio ? tokenInicio.posicao : { linha: 1, coluna: 1 }
         }
     }
 
@@ -124,28 +242,26 @@ export function analisadorSintatico(tokens) {
         return elementos
     }
 
-    // Statements ::= ( Statement )+
-    function statements() {
-        const lista = []
-        lista.push(statement())
-        while (comecaStatement()) {
-            lista.push(statement())
-        }
-        return lista
-    }
-
     // SourceElement ::= FunctionDeclaration | Statement
     function sourceElement() {
-        if (tipoEm(0) === SyntaxKind.meu_rei) {
+        if (comecaDeclaracaoFuncao()) {
             return functionDeclaration()
         }
         return statement()
     }
 
-    // FunctionDeclaration ::= "meu_rei" Identifier "(" ( FormalParameterList )? ")" FunctionBody
+    // FunctionDeclaration ::= ( "leseira" )? "meu_rei" Identifier "(" ( FormalParameterList )? ")" FunctionBody
     function functionDeclaration() {
+        const tokenInicio = tokenAtual()
+        let assincrona = false
+
+        if (tipoEm(0) === SyntaxKind.leseira) {
+            esperar(SyntaxKind.leseira)
+            assincrona = true
+        }
+
         esperar(SyntaxKind.meu_rei)
-        const nome = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenNome = esperar(SyntaxKind.IDENTIFICADOR)
         esperar(SyntaxKind.ABRE_PARENTESES)
 
         const parametros = tipoEm(0) !== SyntaxKind.FECHA_PARENTESES
@@ -157,10 +273,12 @@ export function analisadorSintatico(tokens) {
 
         return {
             tipo: 'declaracao_funcao',
-            nome,
+            assincrona,
+            nome: tokenNome.valor,
             parametros,
             corpo,
-            retorno
+            retorno,
+            posicao: tokenInicio.posicao
         }
     }
 
@@ -177,7 +295,10 @@ export function analisadorSintatico(tokens) {
     // FunctionBody ::= "{" ( Statements )? ( ReturnStatement )? "}"
     function functionBody() {
         esperar(SyntaxKind.ABRE_CHAVES)
-        const corpo = comecaStatement() ? statements() : []
+        const corpo = []
+        while (comecaStatement() && tipoEm(0) !== SyntaxKind.tome) {
+            corpo.push(statement())
+        }
         const retorno = tipoEm(0) === SyntaxKind.tome ? returnStatement() : null
         esperar(SyntaxKind.FECHA_CHAVES)
         return { corpo, retorno }
@@ -187,28 +308,57 @@ export function analisadorSintatico(tokens) {
     // Statements
     // ==========================================
 
-    // Statement ::= Block | VariableStatement | EmptyStatement | IfStatement
-    //             | IterationStatement | SelectionStatement | UpdateStatement
-    //             | MethodCallStatement | FunctionCallStatement
-    //             | AllocationStatement | AssignmentStatement
     function statement() {
         const token = tokenAtual()
+        verificarOperadorDesconhecido(token)
 
         if (token.tipo === SyntaxKind.ABRE_CHAVES) return block()
-        if (token.tipo === SyntaxKind.receba) return variableStatement()
+        if (comecaDeclaracaoVariavel(token.tipo)) return variableStatement(true)
         if (token.tipo === SyntaxKind.PONTO_VIRGULA) return emptyStatement()
         if (token.tipo === SyntaxKind.oxente) return ifStatement()
         if (token.tipo === SyntaxKind.paletada) return iterationStatement()
+        if (token.tipo === SyntaxKind.adiante) return forStatement()
+        if (token.tipo === SyntaxKind.se_ligue) return tryStatement()
+        if (token.tipo === SyntaxKind.bora) return continueStatement()
+        if (token.tipo === SyntaxKind.friza) return breakStatement()
+        if (token.tipo === SyntaxKind.tome) return returnStatement()
+        if (token.tipo === SyntaxKind.perainda) return expressionStatement()
 
-        // UpdateStatement iniciado por "criatura" (this): criatura.prop = PrimaryExpression;
+        // Comandos iniciados por "criatura" (this)
         if (token.tipo === SyntaxKind.criatura) {
-            return updateStatement()
+            if (
+                tipoEm(1) === SyntaxKind.PONTO &&
+                tipoEm(2) === SyntaxKind.IDENTIFICADOR &&
+                tipoEm(3) === SyntaxKind.ATRIBUICAO
+            ) {
+                return updateStatement()
+            }
+            if (tipoEm(1) === SyntaxKind.ABRE_COLCHETES) {
+                const apos = indiceAposColchetesEncadeados(1)
+                if (apos !== -1 && tipoEm(apos) === SyntaxKind.ATRIBUICAO) {
+                    return indexUpdateStatement(true)
+                }
+            }
+            return expressionStatement()
         }
 
         // Comandos iniciados por Identifier
         if (token.tipo === SyntaxKind.IDENTIFICADOR) {
-            // Identifier "." Identifier "=" PrimaryExpression ";"
-            if (tipoEm(1) === SyntaxKind.PONTO) {
+            // IndexUpdateStatement: arr[i] = expr; ou matriz[i][j] = expr;
+            if (tipoEm(1) === SyntaxKind.ABRE_COLCHETES) {
+                const apos = indiceAposColchetesEncadeados(1)
+                if (apos !== -1 && tipoEm(apos) === SyntaxKind.ATRIBUICAO) {
+                    return indexUpdateStatement(true)
+                }
+                return expressionStatement()
+            }
+
+            // UpdateStatement: Identifier "." Identifier "=" Expression ";"
+            if (
+                tipoEm(1) === SyntaxKind.PONTO &&
+                tipoEm(2) === SyntaxKind.IDENTIFICADOR &&
+                tipoEm(3) === SyntaxKind.ATRIBUICAO
+            ) {
                 return updateStatement()
             }
 
@@ -216,21 +366,32 @@ export function analisadorSintatico(tokens) {
                 const rhsTipo = tipoEm(2)
 
                 // AllocationStatement ::= Identifier "=" "namoral" Identifier Arguments ";"
-                if (rhsTipo === SyntaxKind.namoral) {
-                    return allocationStatement()
+                if (
+                    rhsTipo === SyntaxKind.namoral &&
+                    tipoEm(3) === SyntaxKind.IDENTIFICADOR &&
+                    tipoEm(4) === SyntaxKind.ABRE_PARENTESES
+                ) {
+                    const apos = indiceAposParenteses(4)
+                    if (apos !== -1 && tipoEm(apos) === SyntaxKind.PONTO_VIRGULA) {
+                        return allocationStatement()
+                    }
                 }
 
-                // SelectionStatement / MethodCallStatement:
-                // Identifier "=" ReceiverExpression "." Identifier ( Arguments )? ";"
+                // SelectionStatement / MethodCallStatement
                 if (
                     (rhsTipo === SyntaxKind.criatura || rhsTipo === SyntaxKind.IDENTIFICADOR) &&
                     tipoEm(3) === SyntaxKind.PONTO &&
                     tipoEm(4) === SyntaxKind.IDENTIFICADOR
                 ) {
-                    if (tipoEm(5) === SyntaxKind.ABRE_PARENTESES) {
-                        return methodCallStatement()
+                    if (tipoEm(5) === SyntaxKind.PONTO_VIRGULA) {
+                        return selectionStatement()
                     }
-                    return selectionStatement()
+                    if (tipoEm(5) === SyntaxKind.ABRE_PARENTESES) {
+                        const apos = indiceAposParenteses(5)
+                        if (apos !== -1 && tipoEm(apos) === SyntaxKind.PONTO_VIRGULA) {
+                            return methodCallStatement()
+                        }
+                    }
                 }
 
                 // FunctionCallStatement ::= Identifier "=" Identifier Arguments ";"
@@ -238,15 +399,23 @@ export function analisadorSintatico(tokens) {
                     rhsTipo === SyntaxKind.IDENTIFICADOR &&
                     tipoEm(3) === SyntaxKind.ABRE_PARENTESES
                 ) {
-                    return functionCallStatement()
+                    const apos = indiceAposParenteses(3)
+                    if (apos !== -1 && tipoEm(apos) === SyntaxKind.PONTO_VIRGULA) {
+                        return functionCallStatement()
+                    }
                 }
 
                 // AssignmentStatement ::= Identifier "=" Expression ";"
                 return assignmentStatement()
             }
 
+            // Chamada de função ou método avulsa (ex.: console.log("oi"); ou iniciarCLI();)
+            if (tipoEm(1) === SyntaxKind.ABRE_PARENTESES || tipoEm(1) === SyntaxKind.PONTO) {
+                return expressionStatement()
+            }
+
             throw new Error(
-                `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: esperado "=" ou "." após identificador "${token.valor}".`
+                `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: esperado "=", ".", "[" ou "(" após identificador "${token.valor}".`
             )
         }
 
@@ -255,9 +424,22 @@ export function analisadorSintatico(tokens) {
         )
     }
 
+    // ExpressionStatement ::= Expression ( ";" )?
+    function expressionStatement() {
+        const expr = expression()
+        if (tipoEm(0) === SyntaxKind.PONTO_VIRGULA) {
+            esperar(SyntaxKind.PONTO_VIRGULA)
+        }
+        return {
+            tipo: 'comando_expressao',
+            expressao: expr,
+            posicao: expr.posicao
+        }
+    }
+
     // SelectionStatement ::= Identifier "=" ReceiverExpression "." Identifier ";"
     function selectionStatement() {
-        const destino = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenDestino = esperar(SyntaxKind.IDENTIFICADOR)
         esperar(SyntaxKind.ATRIBUICAO)
         const receptor = receiverExpression()
         esperar(SyntaxKind.PONTO)
@@ -266,32 +448,68 @@ export function analisadorSintatico(tokens) {
 
         return {
             tipo: 'selecao',
-            destino,
+            destino: tokenDestino.valor,
             receptor,
-            propriedade
+            propriedade,
+            posicao: tokenDestino.posicao
         }
     }
 
-    // UpdateStatement ::= ReceiverExpression "." Identifier "=" PrimaryExpression ";"
+    // UpdateStatement ::= ReceiverExpression "." Identifier "=" Expression ";"
     function updateStatement() {
         const receptor = receiverExpression()
         esperar(SyntaxKind.PONTO)
         const propriedade = esperar(SyntaxKind.IDENTIFICADOR).valor
         esperar(SyntaxKind.ATRIBUICAO)
-        const valor = primaryExpression()
+        const valor = expression()
         esperar(SyntaxKind.PONTO_VIRGULA)
 
         return {
             tipo: 'atualizacao',
             receptor,
             propriedade,
-            valor
+            valor,
+            posicao: receptor.posicao
+        }
+    }
+
+    // IndexUpdateStatement ::= ReceiverExpression ( "[" Expression "]" )+ "=" Expression ( ";" )?
+    function indexUpdateStatement(exigirPontoVirgula = true) {
+        let objeto = receiverExpression()
+        esperar(SyntaxKind.ABRE_COLCHETES)
+        let indice = expression()
+        esperar(SyntaxKind.FECHA_COLCHETES)
+
+        while (tipoEm(0) === SyntaxKind.ABRE_COLCHETES) {
+            objeto = {
+                tipo: 'acesso_indice',
+                objeto,
+                indice,
+                posicao: objeto.posicao
+            }
+            esperar(SyntaxKind.ABRE_COLCHETES)
+            indice = expression()
+            esperar(SyntaxKind.FECHA_COLCHETES)
+        }
+
+        esperar(SyntaxKind.ATRIBUICAO)
+        const valor = expression()
+        if (exigirPontoVirgula) {
+            esperar(SyntaxKind.PONTO_VIRGULA)
+        }
+
+        return {
+            tipo: 'atualizacao_indice',
+            objeto,
+            indice,
+            valor,
+            posicao: objeto.posicao
         }
     }
 
     // MethodCallStatement ::= Identifier "=" ReceiverExpression "." Identifier Arguments ";"
     function methodCallStatement() {
-        const destino = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenDestino = esperar(SyntaxKind.IDENTIFICADOR)
         esperar(SyntaxKind.ATRIBUICAO)
         const receptor = receiverExpression()
         esperar(SyntaxKind.PONTO)
@@ -301,78 +519,85 @@ export function analisadorSintatico(tokens) {
 
         return {
             tipo: 'chamada_metodo',
-            destino,
+            destino: tokenDestino.valor,
             receptor,
             metodo,
-            argumentos
+            argumentos,
+            posicao: tokenDestino.posicao
         }
     }
 
     // FunctionCallStatement ::= Identifier "=" Identifier Arguments ";"
     function functionCallStatement() {
-        const destino = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenDestino = esperar(SyntaxKind.IDENTIFICADOR)
         esperar(SyntaxKind.ATRIBUICAO)
-        const funcao = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenFuncao = esperar(SyntaxKind.IDENTIFICADOR)
         const argumentos = parseArguments()
         esperar(SyntaxKind.PONTO_VIRGULA)
 
         return {
             tipo: 'chamada_funcao',
-            destino,
-            funcao,
-            argumentos
+            destino: tokenDestino.valor,
+            funcao: tokenFuncao.valor,
+            posicaoFuncao: tokenFuncao.posicao,
+            argumentos,
+            posicao: tokenDestino.posicao
         }
     }
 
     // AllocationStatement ::= Identifier "=" "namoral" Identifier Arguments ";"
     function allocationStatement() {
-        const destino = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenDestino = esperar(SyntaxKind.IDENTIFICADOR)
         esperar(SyntaxKind.ATRIBUICAO)
         esperar(SyntaxKind.namoral)
-        const construtor = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenConstrutor = esperar(SyntaxKind.IDENTIFICADOR)
         const argumentos = parseArguments()
         esperar(SyntaxKind.PONTO_VIRGULA)
 
         return {
             tipo: 'alocacao',
-            destino,
-            construtor,
-            argumentos
+            destino: tokenDestino.valor,
+            construtor: tokenConstrutor.valor,
+            posicaoConstrutor: tokenConstrutor.posicao,
+            argumentos,
+            posicao: tokenDestino.posicao
         }
     }
 
     // AssignmentStatement ::= Identifier "=" Expression ";"
     function assignmentStatement() {
-        const destino = esperar(SyntaxKind.IDENTIFICADOR).valor
+        const tokenDestino = esperar(SyntaxKind.IDENTIFICADOR)
         esperar(SyntaxKind.ATRIBUICAO)
         const valor = expression()
         esperar(SyntaxKind.PONTO_VIRGULA)
 
         return {
             tipo: 'atribuicao',
-            destino,
-            valor
+            destino: tokenDestino.valor,
+            valor,
+            posicao: tokenDestino.posicao
         }
     }
 
     // ReceiverExpression ::= "criatura" | Identifier
     function receiverExpression() {
         if (tipoEm(0) === SyntaxKind.criatura) {
-            esperar(SyntaxKind.criatura)
-            return { tipo: 'este' }
+            const token = esperar(SyntaxKind.criatura)
+            return { tipo: 'este', posicao: token.posicao }
         }
         const id = esperar(SyntaxKind.IDENTIFICADOR)
-        return { tipo: 'identificador', nome: id.valor }
+        return { tipo: 'identificador', nome: id.valor, posicao: id.posicao }
     }
 
     // Block ::= "{" ( StatementList )? "}"
     function block() {
-        esperar(SyntaxKind.ABRE_CHAVES)
+        const tokenAbre = esperar(SyntaxKind.ABRE_CHAVES)
         const comandos = comecaStatement() ? statementList() : []
         esperar(SyntaxKind.FECHA_CHAVES)
         return {
             tipo: 'bloco',
-            comandos
+            comandos,
+            posicao: tokenAbre.posicao
         }
     }
 
@@ -386,38 +611,70 @@ export function analisadorSintatico(tokens) {
         return lista
     }
 
-    // VariableStatement ::= "receba" VariableDeclarationList ( ";" )?
-    function variableStatement() {
-        esperar(SyntaxKind.receba)
-        const nomes = variableDeclarationList()
-        if (tipoEm(0) === SyntaxKind.PONTO_VIRGULA) {
+    // VariableStatement ::= ( "receba" | "bote" | "pense" ) VariableDeclarationList ( ";" )?
+    function variableStatement(consumirPontoVirgula = true) {
+        const mapaModificadores = {
+            [SyntaxKind.receba]: { modificador: 'var', palavraChave: 'receba' },
+            [SyntaxKind.bote]: { modificador: 'let', palavraChave: 'bote' },
+            [SyntaxKind.pense]: { modificador: 'const', palavraChave: 'pense' }
+        }
+
+        const tokenDecl = esperar(tipoEm(0))
+        const { modificador, palavraChave } = mapaModificadores[tokenDecl.tipo]
+        const declaracoes = variableDeclarationList(modificador)
+
+        if (consumirPontoVirgula && tipoEm(0) === SyntaxKind.PONTO_VIRGULA) {
             esperar(SyntaxKind.PONTO_VIRGULA)
         }
+
         return {
             tipo: 'declaracao_variavel',
-            nomes
+            modificador,
+            palavraChave,
+            nomes: declaracoes.map((d) => d.nome),
+            declaracoes,
+            posicao: tokenDecl.posicao
         }
     }
 
-    // VariableDeclarationList ::= Identifier ( "," Identifier )*
-    function variableDeclarationList() {
-        const nomes = [esperar(SyntaxKind.IDENTIFICADOR).valor]
+    // VariableDeclarationList ::= Identifier ( "=" Expression )? ( "," Identifier ( "=" Expression )? )*
+    function variableDeclarationList(modificador) {
+        const declaracoes = []
+
+        function lerDeclaracao() {
+            const id = esperar(SyntaxKind.IDENTIFICADOR)
+            let valor = null
+
+            if (tipoEm(0) === SyntaxKind.ATRIBUICAO) {
+                esperar(SyntaxKind.ATRIBUICAO)
+                valor = expression()
+            } else if (modificador === 'const') {
+                throw new Error(
+                    `Erro sintático na Linha ${id.posicao.linha}, Coluna ${id.posicao.coluna}: declaração "pense" (const) "${id.valor}" exige inicialização com "=".`
+                )
+            }
+
+            declaracoes.push({ nome: id.valor, valor, posicao: id.posicao })
+        }
+
+        lerDeclaracao()
         while (tipoEm(0) === SyntaxKind.VIRGULA) {
             esperar(SyntaxKind.VIRGULA)
-            nomes.push(esperar(SyntaxKind.IDENTIFICADOR).valor)
+            lerDeclaracao()
         }
-        return nomes
+
+        return declaracoes
     }
 
     // EmptyStatement ::= ";"
     function emptyStatement() {
-        esperar(SyntaxKind.PONTO_VIRGULA)
-        return { tipo: 'comando_vazio' }
+        const token = esperar(SyntaxKind.PONTO_VIRGULA)
+        return { tipo: 'comando_vazio', posicao: token.posicao }
     }
 
     // IfStatement ::= "oxente" "(" Expression ")" Statement ( "vixe" Statement )?
     function ifStatement() {
-        esperar(SyntaxKind.oxente)
+        const tokenOxente = esperar(SyntaxKind.oxente)
         esperar(SyntaxKind.ABRE_PARENTESES)
         const condicao = expression()
         esperar(SyntaxKind.FECHA_PARENTESES)
@@ -433,13 +690,14 @@ export function analisadorSintatico(tokens) {
             tipo: 'condicional',
             condicao,
             entao,
-            senao
+            senao,
+            posicao: tokenOxente.posicao
         }
     }
 
     // IterationStatement ::= "paletada" "(" Expression ")" Statement
     function iterationStatement() {
-        esperar(SyntaxKind.paletada)
+        const tokenPaletada = esperar(SyntaxKind.paletada)
         esperar(SyntaxKind.ABRE_PARENTESES)
         const condicao = expression()
         esperar(SyntaxKind.FECHA_PARENTESES)
@@ -448,47 +706,168 @@ export function analisadorSintatico(tokens) {
         return {
             tipo: 'repeticao',
             condicao,
-            corpo
+            corpo,
+            posicao: tokenPaletada.posicao
         }
     }
 
-    // ReturnStatement ::= "tome" ( PrimaryExpression )? ( ";" )?
-    function returnStatement() {
-        esperar(SyntaxKind.tome)
-        const valor = comecaPrimaryExpression() ? primaryExpression() : null
+    // ForStatement ::= "adiante" "(" ( ForInit )? ";" ( Expression )? ";" ( ForUpdate )? ")" Statement
+    function forStatement() {
+        const tokenAdiante = esperar(SyntaxKind.adiante)
+        esperar(SyntaxKind.ABRE_PARENTESES)
+
+        let inicializacao = null
+        if (tipoEm(0) !== SyntaxKind.PONTO_VIRGULA) {
+            if (comecaDeclaracaoVariavel()) {
+                inicializacao = variableStatement(false)
+            } else {
+                inicializacao = clausulaFor()
+            }
+        }
+        esperar(SyntaxKind.PONTO_VIRGULA)
+
+        let condicao = null
+        if (tipoEm(0) !== SyntaxKind.PONTO_VIRGULA) {
+            condicao = expression()
+        }
+        esperar(SyntaxKind.PONTO_VIRGULA)
+
+        let atualizacao = null
+        if (tipoEm(0) !== SyntaxKind.FECHA_PARENTESES) {
+            atualizacao = clausulaFor()
+        }
+        esperar(SyntaxKind.FECHA_PARENTESES)
+
+        const corpo = statement()
+
+        return {
+            tipo: 'laco_for',
+            inicializacao,
+            condicao,
+            atualizacao,
+            corpo,
+            posicao: tokenAdiante.posicao
+        }
+    }
+
+    function clausulaFor() {
+        if (
+            (tipoEm(0) === SyntaxKind.IDENTIFICADOR || tipoEm(0) === SyntaxKind.criatura) &&
+            tipoEm(1) === SyntaxKind.ABRE_COLCHETES
+        ) {
+            const apos = indiceAposColchetesEncadeados(1)
+            if (apos !== -1 && tipoEm(apos) === SyntaxKind.ATRIBUICAO) {
+                return indexUpdateStatement(false)
+            }
+        }
+
+        if (
+            (tipoEm(0) === SyntaxKind.IDENTIFICADOR || tipoEm(0) === SyntaxKind.criatura) &&
+            tipoEm(1) === SyntaxKind.PONTO &&
+            tipoEm(2) === SyntaxKind.IDENTIFICADOR &&
+            tipoEm(3) === SyntaxKind.ATRIBUICAO
+        ) {
+            const receptor = receiverExpression()
+            esperar(SyntaxKind.PONTO)
+            const propriedade = esperar(SyntaxKind.IDENTIFICADOR).valor
+            esperar(SyntaxKind.ATRIBUICAO)
+            const valor = expression()
+            return {
+                tipo: 'atualizacao',
+                receptor,
+                propriedade,
+                valor,
+                posicao: receptor.posicao
+            }
+        }
+
+        if (tipoEm(0) === SyntaxKind.IDENTIFICADOR && tipoEm(1) === SyntaxKind.ATRIBUICAO) {
+            const tokenDestino = esperar(SyntaxKind.IDENTIFICADOR)
+            esperar(SyntaxKind.ATRIBUICAO)
+            const valor = expression()
+            return {
+                tipo: 'atribuicao',
+                destino: tokenDestino.valor,
+                valor,
+                posicao: tokenDestino.posicao
+            }
+        }
+
+        return expression()
+    }
+
+    // TryStatement ::= "se_ligue" Block "deu_ruim" ( "(" Identifier ")" )? Block
+    function tryStatement() {
+        const tokenSeLigue = esperar(SyntaxKind.se_ligue)
+        const blocoTentar = block()
+        esperar(SyntaxKind.deu_ruim)
+
+        let parametroErro = null
+        let posicaoErro = null
+        if (tipoEm(0) === SyntaxKind.ABRE_PARENTESES) {
+            esperar(SyntaxKind.ABRE_PARENTESES)
+            const tokenErro = esperar(SyntaxKind.IDENTIFICADOR)
+            parametroErro = tokenErro.valor
+            posicaoErro = tokenErro.posicao
+            esperar(SyntaxKind.FECHA_PARENTESES)
+        }
+
+        const blocoCapturar = block()
+
+        return {
+            tipo: 'tentar_capturar',
+            blocoTentar,
+            parametroErro,
+            posicaoErro,
+            blocoCapturar,
+            posicao: tokenSeLigue.posicao
+        }
+    }
+
+    // ContinueStatement ::= "bora" ( ";" )?
+    function continueStatement() {
+        const token = esperar(SyntaxKind.bora)
         if (tipoEm(0) === SyntaxKind.PONTO_VIRGULA) {
             esperar(SyntaxKind.PONTO_VIRGULA)
         }
+        return { tipo: 'continuar', posicao: token.posicao }
+    }
+
+    // BreakStatement ::= "friza" ( ";" )?
+    function breakStatement() {
+        const token = esperar(SyntaxKind.friza)
+        if (tipoEm(0) === SyntaxKind.PONTO_VIRGULA) {
+            esperar(SyntaxKind.PONTO_VIRGULA)
+        }
+        return { tipo: 'interromper', posicao: token.posicao }
+    }
+
+    // ReturnStatement ::= "tome" ( Expression )? ( ";" )?
+    function returnStatement() {
+        const tokenRetorno = esperar(SyntaxKind.tome)
+        let valor = null
+
+        if (
+            comecaExpressao() &&
+            tokenAtual().posicao.linha === tokenRetorno.posicao.linha
+        ) {
+            valor = expression()
+        }
+
+        if (tipoEm(0) === SyntaxKind.PONTO_VIRGULA) {
+            esperar(SyntaxKind.PONTO_VIRGULA)
+        }
+
         return {
             tipo: 'retorno',
-            valor
+            valor,
+            posicao: tokenRetorno.posicao
         }
     }
 
     // ==========================================
-    // Expressões e Argumentos 
+    // Expressões e Argumentos
     // ==========================================
-
-    // PrimaryExpression ::= "criatura" | Identifier | Literal
-    function primaryExpression() {
-        const token = tokenAtual()
-
-        if (token.tipo === SyntaxKind.criatura) {
-            esperar(SyntaxKind.criatura)
-            return { tipo: 'este' }
-        }
-        if (token.tipo === SyntaxKind.IDENTIFICADOR) {
-            const id = esperar(SyntaxKind.IDENTIFICADOR)
-            return { tipo: 'identificador', nome: id.valor }
-        }
-        if (comecaLiteral(token.tipo)) {
-            return literal()
-        }
-
-        throw new Error(
-            `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: esperado expressão primária, encontrado ${nomeDoTipo(token.tipo)} (${token.valor}).`
-        )
-    }
 
     // Arguments ::= "(" ( ArgumentList )? ")"
     function parseArguments() {
@@ -498,34 +877,109 @@ export function analisadorSintatico(tokens) {
         return args
     }
 
-    // ArgumentList ::= PrimaryExpression ( "," PrimaryExpression )*
+    // ArgumentList ::= Expression ( "," Expression )*
     function argumentList() {
-        const args = [primaryExpression()]
+        const args = [expression()]
         while (tipoEm(0) === SyntaxKind.VIRGULA) {
             esperar(SyntaxKind.VIRGULA)
-            args.push(primaryExpression())
+            args.push(expression())
         }
         return args
     }
 
-    // MemberExpression ::= Identifier | Literal | ParenExpression
+    // ArrayLiteral ::= "[" ( Expression ( "," Expression )* ( "," )? )? "]"
+    function arrayLiteral() {
+        const tokenAbre = esperar(SyntaxKind.ABRE_COLCHETES)
+        const elementos = []
+
+        if (tipoEm(0) !== SyntaxKind.FECHA_COLCHETES) {
+            elementos.push(expression())
+            while (tipoEm(0) === SyntaxKind.VIRGULA) {
+                esperar(SyntaxKind.VIRGULA)
+                if (tipoEm(0) === SyntaxKind.FECHA_COLCHETES) break
+                elementos.push(expression())
+            }
+        }
+
+        esperar(SyntaxKind.FECHA_COLCHETES)
+        return {
+            tipo: 'literal_array',
+            elementos,
+            posicao: tokenAbre.posicao
+        }
+    }
+
+    // MemberExpression ::= ( "namoral" Identifier Arguments | "criatura" | Identifier | Literal | ArrayLiteral | ParenExpression ) ( "." Identifier | "[" Expression "]" | Arguments )*
     function memberExpression() {
         const token = tokenAtual()
+        verificarOperadorDesconhecido(token)
+        let expr
 
-        if (token.tipo === SyntaxKind.IDENTIFICADOR) {
+        if (token.tipo === SyntaxKind.namoral) {
+            const tokenNamoral = esperar(SyntaxKind.namoral)
+            const tokenConstrutor = esperar(SyntaxKind.IDENTIFICADOR)
+            const argumentos = parseArguments()
+            expr = {
+                tipo: 'expressao_alocacao',
+                construtor: tokenConstrutor.valor,
+                posicaoConstrutor: tokenConstrutor.posicao,
+                argumentos,
+                posicao: tokenNamoral.posicao
+            }
+        } else if (token.tipo === SyntaxKind.criatura) {
+            const tokenCriatura = esperar(SyntaxKind.criatura)
+            expr = { tipo: 'este', posicao: tokenCriatura.posicao }
+        } else if (token.tipo === SyntaxKind.IDENTIFICADOR) {
             const id = esperar(SyntaxKind.IDENTIFICADOR)
-            return { tipo: 'identificador', nome: id.valor }
-        }
-        if (comecaLiteral(token.tipo)) {
-            return literal()
-        }
-        if (token.tipo === SyntaxKind.ABRE_PARENTESES) {
-            return parenExpression()
+            expr = { tipo: 'identificador', nome: id.valor, posicao: id.posicao }
+        } else if (comecaLiteral(token.tipo)) {
+            expr = literal()
+        } else if (token.tipo === SyntaxKind.ABRE_COLCHETES) {
+            expr = arrayLiteral()
+        } else if (token.tipo === SyntaxKind.ABRE_PARENTESES) {
+            expr = parenExpression()
+        } else {
+            throw new Error(
+                `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: expressão inesperada ${nomeDoTipo(token.tipo)} (${token.valor}).`
+            )
         }
 
-        throw new Error(
-            `Erro sintático na Linha ${token.posicao.linha}, Coluna ${token.posicao.coluna}: expressão inesperada ${nomeDoTipo(token.tipo)} (${token.valor}).`
-        )
+        while (
+            tipoEm(0) === SyntaxKind.PONTO ||
+            tipoEm(0) === SyntaxKind.ABRE_COLCHETES ||
+            tipoEm(0) === SyntaxKind.ABRE_PARENTESES
+        ) {
+            if (tipoEm(0) === SyntaxKind.PONTO) {
+                esperar(SyntaxKind.PONTO)
+                const propriedade = esperar(SyntaxKind.IDENTIFICADOR).valor
+                expr = {
+                    tipo: 'acesso_membro',
+                    objeto: expr,
+                    propriedade,
+                    posicao: expr.posicao
+                }
+            } else if (tipoEm(0) === SyntaxKind.ABRE_COLCHETES) {
+                esperar(SyntaxKind.ABRE_COLCHETES)
+                const indice = expression()
+                esperar(SyntaxKind.FECHA_COLCHETES)
+                expr = {
+                    tipo: 'acesso_indice',
+                    objeto: expr,
+                    indice,
+                    posicao: expr.posicao
+                }
+            } else {
+                const argumentos = parseArguments()
+                expr = {
+                    tipo: 'expressao_chamada',
+                    chamado: expr,
+                    argumentos,
+                    posicao: expr.posicao
+                }
+            }
+        }
+
+        return expr
     }
 
     // ParenExpression ::= "(" Expression ")"
@@ -536,9 +990,31 @@ export function analisadorSintatico(tokens) {
         return expr
     }
 
-    // MultiplicativeExpression ::= MemberExpression ( ( "*" | "/" | "%" ) MemberExpression )*
+    // UnaryExpression ::= "perainda" UnaryExpression | ( "+" | "-" ) UnaryExpression | MemberExpression
+    function unaryExpression() {
+        if (tipoEm(0) === SyntaxKind.perainda) {
+            const tokenPerainda = esperar(SyntaxKind.perainda)
+            return {
+                tipo: 'aguardar',
+                expressao: unaryExpression(),
+                posicao: tokenPerainda.posicao
+            }
+        }
+        if (tipoEm(0) === SyntaxKind.SUBTRACAO || tipoEm(0) === SyntaxKind.SOMA) {
+            const operador = esperar(tipoEm(0))
+            return {
+                tipo: 'expressao_unaria',
+                operador: operador.valor,
+                operando: unaryExpression(),
+                posicao: operador.posicao
+            }
+        }
+        return memberExpression()
+    }
+
+    // MultiplicativeExpression ::= UnaryExpression ( ( "*" | "/" | "%" ) UnaryExpression )*
     function multiplicativeExpression() {
-        let esquerda = memberExpression()
+        let esquerda = unaryExpression()
 
         while (
             tipoEm(0) === SyntaxKind.MULTIPLICACAO ||
@@ -546,12 +1022,13 @@ export function analisadorSintatico(tokens) {
             tipoEm(0) === SyntaxKind.MODULO
         ) {
             const operador = esperar(tipoEm(0))
-            const direita = memberExpression()
+            const direita = unaryExpression()
             esquerda = {
                 tipo: 'expressao_binaria',
                 operador: operador.valor,
                 esquerda,
-                direita
+                direita,
+                posicao: esquerda.posicao
             }
         }
         return esquerda
@@ -568,7 +1045,8 @@ export function analisadorSintatico(tokens) {
                 tipo: 'expressao_binaria',
                 operador: operador.valor,
                 esquerda,
-                direita
+                direita,
+                posicao: esquerda.posicao
             }
         }
         return esquerda
@@ -590,7 +1068,8 @@ export function analisadorSintatico(tokens) {
                 tipo: 'expressao_binaria',
                 operador: operador.valor,
                 esquerda,
-                direita
+                direita,
+                posicao: esquerda.posicao
             }
         }
         return esquerda
@@ -612,7 +1091,8 @@ export function analisadorSintatico(tokens) {
                 tipo: 'expressao_binaria',
                 operador: operador.valor,
                 esquerda,
-                direita
+                direita,
+                posicao: esquerda.posicao
             }
         }
         return esquerda
@@ -629,7 +1109,8 @@ export function analisadorSintatico(tokens) {
                 tipo: 'expressao_binaria',
                 operador: operador.valor,
                 esquerda,
-                direita
+                direita,
+                posicao: esquerda.posicao
             }
         }
         return esquerda
@@ -646,9 +1127,12 @@ export function analisadorSintatico(tokens) {
                 tipo: 'expressao_binaria',
                 operador: operador.valor,
                 esquerda,
-                direita
+                direita,
+                posicao: esquerda.posicao
             }
         }
+
+        verificarOperadorDesconhecido()
         return esquerda
     }
 
@@ -658,27 +1142,31 @@ export function analisadorSintatico(tokens) {
 
         if (token.tipo === SyntaxKind.NUMERO) {
             const num = esperar(SyntaxKind.NUMERO)
-            return { tipo: 'literal_numero', valor: Number(num.valor) }
+            return { tipo: 'literal_numero', valor: Number(num.valor), posicao: num.posicao }
         }
         if (token.tipo === SyntaxKind.TEXTO) {
             const texto = esperar(SyntaxKind.TEXTO)
-            return { tipo: 'literal_texto', valor: texto.valor.slice(1, -1) }
+            return {
+                tipo: 'literal_texto',
+                valor: desescaparTexto(texto.valor.slice(1, -1)),
+                posicao: texto.posicao
+            }
         }
         if (token.tipo === SyntaxKind.massa) {
-            esperar(SyntaxKind.massa)
-            return { tipo: 'literal_booleano', valor: true }
+            const tokenMassa = esperar(SyntaxKind.massa)
+            return { tipo: 'literal_booleano', valor: true, posicao: tokenMassa.posicao }
         }
         if (token.tipo === SyntaxKind.paia) {
-            esperar(SyntaxKind.paia)
-            return { tipo: 'literal_booleano', valor: false }
+            const tokenPaia = esperar(SyntaxKind.paia)
+            return { tipo: 'literal_booleano', valor: false, posicao: tokenPaia.posicao }
         }
         if (token.tipo === SyntaxKind.liso) {
-            esperar(SyntaxKind.liso)
-            return { tipo: 'literal_nulo', valor: null }
+            const tokenLiso = esperar(SyntaxKind.liso)
+            return { tipo: 'literal_nulo', valor: null, posicao: tokenLiso.posicao }
         }
         if (token.tipo === SyntaxKind.REGEX) {
             const regex = esperar(SyntaxKind.REGEX)
-            return { tipo: 'literal_regex', valor: regex.valor }
+            return { tipo: 'literal_regex', valor: regex.valor, posicao: regex.posicao }
         }
 
         throw new Error(
@@ -716,6 +1204,9 @@ export function astParaMermaid(ast) {
             .replace(/&/g, '#amp;')
             .replace(/</g, '#lt;')
             .replace(/>/g, '#gt;')
+            .replace(/\n/g, '\\n')
+            .replace(/\r/g, '\\r')
+            .replace(/\t/g, '\\t')
     }
 
     const formatos = {
@@ -766,7 +1257,8 @@ export function astParaMermaid(ast) {
             }
 
             case 'declaracao_funcao': {
-                const id = criarNo(`meu_rei ${no.nome}(${no.parametros.join(', ')})`, 'comando')
+                const prefixo = no.assincrona ? 'leseira meu_rei' : 'meu_rei'
+                const id = criarNo(`${prefixo} ${no.nome}(${no.parametros.join(', ')})`, 'comando')
                 visitarListaComoBloco(no.corpo, id, 'corpo')
                 if (no.retorno) {
                     ligar(id, visitar(no.retorno), 'retorno')
@@ -785,11 +1277,22 @@ export function astParaMermaid(ast) {
                 return id
             }
 
-            case 'declaracao_variavel':
-                return criarNo(`receba ${no.nomes.join(', ')}`, 'comando')
+            case 'declaracao_variavel': {
+                const nomes = no.declaracoes.map((d) => d.nome).join(', ')
+                const id = criarNo(`${no.palavraChave} (${no.modificador}) ${nomes}`, 'comando')
+                for (const decl of no.declaracoes) {
+                    if (decl.valor) {
+                        ligar(id, visitar(decl.valor), `${decl.nome} =`)
+                    }
+                }
+                return id
+            }
 
             case 'comando_vazio':
                 return criarNo('; (vazio)', 'comando')
+
+            case 'comando_expressao':
+                return visitar(no.expressao)
 
             case 'condicional': {
                 const id = criarNo('oxente (se)', 'comando')
@@ -808,11 +1311,48 @@ export function astParaMermaid(ast) {
                 return id
             }
 
+            case 'laco_for': {
+                const id = criarNo('adiante (for)', 'comando')
+                if (no.inicializacao) ligar(id, visitar(no.inicializacao), 'init')
+                if (no.condicao) ligar(id, visitar(no.condicao), 'condição')
+                if (no.atualizacao) ligar(id, visitar(no.atualizacao), 'atualização')
+                ligar(id, visitar(no.corpo), 'corpo')
+                return id
+            }
+
+            case 'tentar_capturar': {
+                const rotulo = no.parametroErro
+                    ? `se_ligue / deu_ruim (${no.parametroErro})`
+                    : 'se_ligue / deu_ruim'
+                const id = criarNo(rotulo, 'comando')
+                ligar(id, visitar(no.blocoTentar), 'se_ligue')
+                ligar(id, visitar(no.blocoCapturar), 'deu_ruim')
+                return id
+            }
+
+            case 'continuar':
+                return criarNo('bora (continue)', 'comando')
+
+            case 'interromper':
+                return criarNo('friza (break)', 'comando')
+
             case 'retorno': {
                 const id = criarNo('tome (retorno)', 'comando')
                 if (no.valor) {
                     ligar(id, visitar(no.valor), 'valor')
                 }
+                return id
+            }
+
+            case 'aguardar': {
+                const id = criarNo('perainda (await)', 'operador')
+                ligar(id, visitar(no.expressao), 'expr')
+                return id
+            }
+
+            case 'expressao_unaria': {
+                const id = criarNo(`unário ${no.operador}`, 'operador')
+                ligar(id, visitar(no.operando), 'op')
                 return id
             }
 
@@ -825,6 +1365,14 @@ export function astParaMermaid(ast) {
             case 'atualizacao': {
                 const id = criarNo(`.${no.propriedade} =`, 'comando')
                 ligar(id, visitar(no.receptor), 'receptor')
+                ligar(id, visitar(no.valor), 'valor')
+                return id
+            }
+
+            case 'atualizacao_indice': {
+                const id = criarNo('[índice] =', 'comando')
+                ligar(id, visitar(no.objeto), 'objeto')
+                ligar(id, visitar(no.indice), 'índice')
                 ligar(id, visitar(no.valor), 'valor')
                 return id
             }
@@ -860,10 +1408,51 @@ export function astParaMermaid(ast) {
                 return id
             }
 
+            case 'acesso_membro': {
+                const id = criarNo(`.${no.propriedade}`, 'operador')
+                ligar(id, visitar(no.objeto), 'objeto')
+                return id
+            }
+
+            case 'acesso_indice': {
+                const id = criarNo('[índice]', 'operador')
+                ligar(id, visitar(no.objeto), 'objeto')
+                ligar(id, visitar(no.indice), 'índice')
+                return id
+            }
+
+            case 'expressao_chamada': {
+                const id = criarNo('chamada()', 'comando')
+                ligar(id, visitar(no.chamado), 'função')
+                no.argumentos.forEach((arg, indice) => {
+                    ligar(id, visitar(arg), `arg ${indice + 1}`)
+                })
+                return id
+            }
+
+            case 'expressao_alocacao': {
+                const id = criarNo(`namoral ${no.construtor}()`, 'comando')
+                no.argumentos.forEach((arg, indice) => {
+                    ligar(id, visitar(arg), `arg ${indice + 1}`)
+                })
+                return id
+            }
+
             case 'expressao_binaria': {
                 const id = criarNo(no.operador, 'operador')
                 ligar(id, visitar(no.esquerda), 'esq')
                 ligar(id, visitar(no.direita), 'dir')
+                return id
+            }
+
+            case 'literal_array': {
+                const id = criarNo('array [ ]', 'valor')
+                if (no.elementos.length === 0) {
+                    ligar(id, criarNo('vazio', 'valor'))
+                }
+                no.elementos.forEach((elem, indice) => {
+                    ligar(id, visitar(elem), `[${indice}]`)
+                })
                 return id
             }
 
