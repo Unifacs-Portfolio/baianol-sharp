@@ -21,7 +21,8 @@ function visitar(no, recuo = 0) {
 
         case 'declaracao_funcao': {
             const params = no.parametros.join(', ')
-            const cabecalho = `${indent}function ${no.nome}(${params}) {\n`
+            const prefixo = no.assincrona ? 'async function' : 'function'
+            const cabecalho = `${indent}${prefixo} ${no.nome}(${params}) {\n`
             
             const corpoStr = no.corpo
                 .map(cmd => visitar(cmd, recuo + 1))
@@ -48,11 +49,21 @@ function visitar(no, recuo = 0) {
         }
 
         case 'declaracao_variavel': {
+            if (Array.isArray(no.declaracoes)) {
+                const declsStr = no.declaracoes
+                    .map(d => d.valor ? `${d.nome} = ${visitar(d.valor, 0)}` : d.nome)
+                    .join(', ')
+                return `${indent}${no.modificador || 'let'} ${declsStr};`
+            }
             return `${indent}let ${no.nomes.join(', ')};`
         }
 
         case 'comando_vazio': {
             return `${indent};`
+        }
+
+        case 'comando_expressao': {
+            return `${indent}${visitar(no.expressao, 0)};`
         }
 
         case 'condicional': {
@@ -90,6 +101,35 @@ function visitar(no, recuo = 0) {
             return resultado
         }
 
+        case 'laco_for': {
+            const initStr = no.inicializacao ? visitar(no.inicializacao, 0).replace(/;$/, '') : ''
+            const condStr = no.condicao ? visitar(no.condicao, 0) : ''
+            const atualStr = no.atualizacao ? visitar(no.atualizacao, 0).replace(/;$/, '') : ''
+            
+            let resultado = `${indent}for (${initStr}; ${condStr}; ${atualStr}) `
+            if (no.corpo.tipo === 'bloco') {
+                resultado += visitar(no.corpo, recuo).trimStart()
+            } else {
+                resultado += '{\n' + visitar(no.corpo, recuo + 1) + `\n${indent}}`
+            }
+            return resultado
+        }
+
+        case 'tentar_capturar': {
+            const tentarStr = visitar(no.blocoTentar, recuo).trimStart()
+            const paramErro = no.parametroErro ? `(${no.parametroErro})` : ''
+            const capturarStr = visitar(no.blocoCapturar, recuo).trimStart()
+            return `${indent}try ${tentarStr} catch ${paramErro} ${capturarStr}`
+        }
+
+        case 'continuar': {
+            return `${indent}continue;`
+        }
+
+        case 'interromper': {
+            return `${indent}break;`
+        }
+
         case 'retorno': {
             const valorStr = no.valor ? ` ${visitar(no.valor, 0)}` : ''
             return `${indent}return${valorStr};`
@@ -109,6 +149,13 @@ function visitar(no, recuo = 0) {
             const receptorStr = visitar(no.receptor, 0)
             const valorStr = visitar(no.valor, 0)
             return `${indent}${receptorStr}.${no.propriedade} = ${valorStr};`
+        }
+
+        case 'atualizacao_indice': {
+            const objStr = visitar(no.objeto, 0)
+            const indStr = visitar(no.indice, 0)
+            const valStr = visitar(no.valor, 0)
+            return `${indent}${objStr}[${indStr}] = ${valStr};`
         }
 
         case 'chamada_metodo': {
@@ -131,6 +178,37 @@ function visitar(no, recuo = 0) {
             const esqStr = visitar(no.esquerda, 0)
             const dirStr = visitar(no.direita, 0)
             return `(${esqStr} ${no.operador} ${dirStr})`
+        }
+
+        case 'expressao_unaria': {
+            return `${no.operador}${visitar(no.operando, 0)}`
+        }
+
+        case 'acesso_membro': {
+            return `${visitar(no.objeto, 0)}.${no.propriedade}`
+        }
+
+        case 'acesso_indice': {
+            return `${visitar(no.objeto, 0)}[${visitar(no.indice, 0)}]`
+        }
+
+        case 'expressao_chamada': {
+            const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
+            return `${visitar(no.chamado, 0)}(${argsStr})`
+        }
+
+        case 'expressao_alocacao': {
+            const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
+            return `new ${no.construtor}(${argsStr})`
+        }
+
+        case 'aguardar': {
+            return `await ${visitar(no.expressao, 0)}`
+        }
+
+        case 'literal_array': {
+            const elemsStr = no.elementos.map(elem => visitar(elem, 0)).join(', ')
+            return `[${elemsStr}]`
         }
 
         case 'este':

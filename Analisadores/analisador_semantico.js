@@ -76,99 +76,187 @@ export function analisarSemantico(ast) {
         });
     }
 
-    function visitar(no) {
+    function validarNo(no) {
         if (!no) return;
 
         switch (no.tipo) {
             case 'programa': {
-                no.comandos.forEach(cmd => visitar(cmd));
+                no.comandos.forEach(cmd => validarNo(cmd));
                 break;
             }
 
             case 'declaracao_funcao': {
-                // O nome da função já foi registrado no escopo global no pré-passo acima
+                // O nome da função já foi registrado no escopo global no pré-passo de hoisting
                 entrarEscopo();
                 no.parametros.forEach(p => declararSimbolo(p, no.posicao));
-                no.corpo.forEach(cmd => visitar(cmd));
-                if (no.retorno) visitar(no.retorno);
+                no.corpo.forEach(cmd => validarNo(cmd));
+                if (no.retorno) validarNo(no.retorno);
                 sairEscopo();
                 break;
             }
 
             case 'bloco': {
                 entrarEscopo();
-                no.comandos.forEach(cmd => visitar(cmd));
+                no.comandos.forEach(cmd => validarNo(cmd));
                 sairEscopo();
                 break;
             }
 
             case 'declaracao_variavel': {
-                no.nomes.forEach(nome => declararSimbolo(nome, no.posicao));
+                if (Array.isArray(no.declaracoes)) {
+                    no.declaracoes.forEach(decl => {
+                        declararSimbolo(decl.nome, decl.posicao);
+                        if (decl.valor) validarNo(decl.valor);
+                    });
+                } else if (Array.isArray(no.nomes)) {
+                    no.nomes.forEach(nome => declararSimbolo(nome, no.posicao));
+                }
+                break;
+            }
+
+            case 'comando_expressao': {
+                validarNo(no.expressao);
                 break;
             }
 
             case 'atribuicao': {
                 verificarIdentificador(no.destino);
-                visitar(no.valor);
+                validarNo(no.valor);
                 break;
             }
 
             case 'selecao': {
                 verificarIdentificador(no.destino);
-                visitar(no.receptor);
-                // propriedade (no.propriedade) é acessada diretamente no objeto e não é validada como variável
+                validarNo(no.receptor);
                 break;
             }
 
             case 'atualizacao': {
-                visitar(no.receptor);
-                visitar(no.valor);
-                // propriedade (no.propriedade) é atribuída diretamente no objeto e não é validada como variável
+                validarNo(no.receptor);
+                validarNo(no.valor);
+                break;
+            }
+
+            case 'atualizacao_indice': {
+                validarNo(no.objeto);
+                validarNo(no.indice);
+                validarNo(no.valor);
                 break;
             }
 
             case 'chamada_metodo': {
                 verificarIdentificador(no.destino);
-                visitar(no.receptor); // Bloqueia 'console' em console.log(...) se não tiver 'receba console;'
-                no.argumentos.forEach(arg => visitar(arg));
+                validarNo(no.receptor);
+                no.argumentos.forEach(arg => validarNo(arg));
                 break;
             }
 
             case 'chamada_funcao': {
                 verificarIdentificador(no.destino);
-                verificarIdentificador(no.funcao);
-                no.argumentos.forEach(arg => visitar(arg));
+                if (no.posicaoFuncao) {
+                    verificarIdentificador({ tipo: 'identificador', nome: no.funcao, posicao: no.posicaoFuncao });
+                } else {
+                    verificarIdentificador(no.funcao);
+                }
+                no.argumentos.forEach(arg => validarNo(arg));
                 break;
             }
 
             case 'alocacao': {
                 verificarIdentificador(no.destino);
-                verificarIdentificador(no.construtor);
-                no.argumentos.forEach(arg => visitar(arg));
+                if (no.posicaoConstrutor) {
+                    verificarIdentificador({ tipo: 'identificador', nome: no.construtor, posicao: no.posicaoConstrutor });
+                } else {
+                    verificarIdentificador(no.construtor);
+                }
+                no.argumentos.forEach(arg => validarNo(arg));
                 break;
             }
 
             case 'condicional': {
-                visitar(no.condicao);
-                visitar(no.entao);
-                if (no.senao) visitar(no.senao);
+                validarNo(no.condicao);
+                validarNo(no.entao);
+                if (no.senao) validarNo(no.senao);
                 break;
             }
 
             case 'repeticao': {
-                visitar(no.condicao);
-                visitar(no.corpo);
+                validarNo(no.condicao);
+                validarNo(no.corpo);
+                break;
+            }
+
+            case 'laco_for': {
+                entrarEscopo();
+                if (no.inicializacao) validarNo(no.inicializacao);
+                if (no.condicao) validarNo(no.condicao);
+                if (no.atualizacao) validarNo(no.atualizacao);
+                validarNo(no.corpo);
+                sairEscopo();
+                break;
+            }
+
+            case 'tentar_capturar': {
+                validarNo(no.blocoTentar);
+                entrarEscopo();
+                if (no.parametroErro) {
+                    declararSimbolo(no.parametroErro, no.posicaoErro || no.posicao);
+                }
+                validarNo(no.blocoCapturar);
+                sairEscopo();
                 break;
             }
 
             case 'retorno': {
-                if (no.valor) visitar(no.valor);
+                if (no.valor) validarNo(no.valor);
                 break;
             }
 
             case 'expressao_binaria': {
-                visitar(no.esquerda);
-                visitar(no.direita);
+                validarNo(no.esquerda);
+                validarNo(no.direita);
+                break;
+            }
+
+            case 'expressao_unaria': {
+                validarNo(no.operando);
+                break;
+            }
+
+            case 'acesso_membro': {
+                validarNo(no.objeto);
+                break;
+            }
+
+            case 'acesso_indice': {
+                validarNo(no.objeto);
+                validarNo(no.indice);
+                break;
+            }
+
+            case 'expressao_chamada': {
+                validarNo(no.chamado);
+                no.argumentos.forEach(arg => validarNo(arg));
+                break;
+            }
+
+            case 'expressao_alocacao': {
+                if (no.posicaoConstrutor) {
+                    verificarIdentificador({ tipo: 'identificador', nome: no.construtor, posicao: no.posicaoConstrutor });
+                } else {
+                    verificarIdentificador(no.construtor);
+                }
+                no.argumentos.forEach(arg => validarNo(arg));
+                break;
+            }
+
+            case 'aguardar': {
+                validarNo(no.expressao);
+                break;
+            }
+
+            case 'literal_array': {
+                no.elementos.forEach(elem => validarNo(elem));
                 break;
             }
 
@@ -184,6 +272,8 @@ export function analisarSemantico(ast) {
             case 'literal_nulo':
             case 'literal_regex':
             case 'comando_vazio':
+            case 'continuar':
+            case 'interromper':
                 break;
 
             default:
@@ -191,6 +281,6 @@ export function analisarSemantico(ast) {
         }
     }
 
-    visitar(ast);
+    validarNo(ast);
     return ast;
 }
