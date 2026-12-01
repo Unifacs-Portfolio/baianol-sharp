@@ -1,5 +1,5 @@
 // ==========================================
-// Estado global da CLI (Baianol#)
+// Estado global da CLI 
 // ==========================================
 
 bote estado = 1;
@@ -303,54 +303,50 @@ meu_rei calcularMacroGramas(caloriaAlvo, porcentagem, kcalPorGrama) {
 
 meu_rei mostrarMenuPerfil() {
     diga_ai('\nSelecione o perfil do Caba:');
-    diga_ai('1. Criança (até 12 anos)');
+    diga_ai('1. Criança/Fiote de gente (até 12 anos)');
     diga_ai('2. Adolescente / Adulto (13+ anos)');
 }
 
 meu_rei mostrarMenuObjetivos() {
-    receba log;
-    log = diga_ai('\nObjetivos disponíveis:');
-    log = diga_ai('1. Perda de peso');
-    log = diga_ai('2. Manutenção de peso');
-    log = diga_ai('3. Ganho de peso');
+    diga_ai('\nObjetivos disponíveis:');
+    diga_ai('1. Perda de peso');
+    diga_ai('2. Manutenção de peso');
+    diga_ai('3. Ganho de peso');
 }
 
 meu_rei mostrarMenuDecisao() {
-    receba log;
-    log = diga_ai('O que deseja fazer agora?');
-    log = diga_ai('1. Ver macros para outro objetivo');
-    log = diga_ai('2. Fazer um cálculo totalmente novo');
-    log = diga_ai('3. Sair');
-    log = diga_ai('\n----------------------------------------\n');
+    diga_ai('O que deseja fazer agora, meu Rei?');
+    diga_ai('1. Ver macros para outro objetivo');
+    diga_ai('2. Fazer um cálculo totalmente novo');
+    diga_ai('3. Sair');
+    diga_ai('\n----------------------------------------\n');
 }
 
-meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual) {
-    receba caloriasBase, caloriaAlvo, descricao;
-    receba pctProteina, pctCarbo, pctGordura;
-    receba proteina, carbo, gordura, agua, log;
+meu_rei exibirResumoIMC(alturaAtual, pesoAtual, perfilCrianca) {
+    pense imc = calcularIMC(alturaAtual, pesoAtual);
+    pense desnutrido = verificarDesnutricao(imc, perfilCrianca);
+    pense classificacao = classificarIMC(imc, perfilCrianca);
 
-    caloriasBase = pesoAtual * 30;
-    caloriaAlvo = calcularCaloriaAlvo(caloriasBase, objetivoAtual);
-    descricao = obterDescricaoObjetivo(objetivoAtual);
+    diga_ai('\n--- AVALIAÇÃO DE IMC ---');
+    diga_ai('IMC calculado: ', imc);
+    diga_ai('Classificação: ', classificacao);
 
-    pctProteina = obterPctProteina(objetivoAtual);
-    pctCarbo = obterPctCarbo(objetivoAtual);
-    pctGordura = obterPctGordura(objetivoAtual);
+    oxente (desnutrido === massa) {
+        diga_ai('Situação:      DESNUTRIÇÃO / BAIXO PESO DETECTADO');
+        diga_ai('Aviso:         Recomenda-se acompanhamento médico ou nutricional.');
+    } vixe oxente (perfilCrianca === paia && imc >= 30) {
+        diga_ai('Situação:      Obesidade detectada (cálculos ajustados pelo peso de referência)');
+        diga_ai('Aviso:         Recomenda-se acompanhamento médico ou nutricional.');
+    } vixe oxente (perfilCrianca === massa && imc >= 21) {
+        diga_ai('Situação:      Excesso de peso infantil detectado (cálculos ajustados pelo IMC)');
+        diga_ai('Aviso:         Recomenda-se avaliação pediátrica.');
+    } vixe {
+        diga_ai('Situação:      Sem indicativo de desnutrição pelo IMC');
+    }
 
-    proteina = calcularMacroGramas(caloriaAlvo, pctProteina, 4);
-    carbo = calcularMacroGramas(caloriaAlvo, pctCarbo, 4);
-    gordura = calcularMacroGramas(caloriaAlvo, pctGordura, 9);
-    agua = calcularAgua(pesoAtual, objetivoAtual);
-
-    log = diga_ai('\n----------------------------------------\n');
-    log = diga_ai('Com', pesoAtual, 'kg e', alturaAtual, 'cm, sua meta é:', descricao);
-    log = diga_ai('\n----------------------------------------\n');
-    log = diga_ai('--- SEU PLANO DIÁRIO ---');
-    log = diga_ai('Proteínas:   ', proteina, 'g');
-    log = diga_ai('Carboidratos:', carbo, 'g');
-    log = diga_ai('Gorduras:    ', gordura, 'g');
-    log = diga_ai('Água:        ', agua, 'L\n');
-    log = diga_ai('\n----------------------------------------\n');
+    oxente (perfilCrianca === massa) {
+        diga_ai('Obs.:          Em crianças, a avaliação definitiva depende da curva de idade e sexo (OMS).');
+    }
 }
 
 meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual, perfilCrianca) {
@@ -384,30 +380,72 @@ meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual, perfilCrianca) {
         diga_ai('Peso ajustado usado nos cálculos:', pesoRef, 'kg');
     }
 
-    oxente (estado === 1) {
-        valor = vira_numero(texto);
-        invalido = eh_barril(valor);
+    diga_ai('Meta aplicada:', descricao);
 
-        oxente (texto === '' || invalido === massa || valor < 100 || valor > 250) {
-            log = diga_ai('Erro: Digite uma altura válida entre 100 e 250 cm.');
-            log = diga_ai('Qual é a sua altura? (cm): ');
-        } vixe {
-            altura = valor;
+    oxente (desnutrido === massa && objetivoAtual === 'perda') {
+        diga_ai('\nATENÇÃO: Déficit calórico não é recomendado para IMC abaixo do ideal.');
+        diga_ai('O plano foi ajustado automaticamente para recuperação nutricional.');
+    }
+
+    oxente (perfilCrianca === paia && imc >= 35) {
+        diga_ai('\nATENÇÃO: Em obesidade grau II/III, hidratação e metas calóricas exigem acompanhamento médico.');
+    }
+
+    oxente (perfilCrianca === massa && objetivoAtual === 'perda' && desnutrido === paia) {
+        diga_ai('\nATENÇÃO: Em crianças, qualquer restrição alimentar exige orientação pediátrica.');
+    }
+
+    diga_ai('\n--- SEU PLANO DIÁRIO ---');
+    diga_ai('Calorias:    ', caloriaAlvo, 'kcal');
+    diga_ai('Proteínas:   ', proteina, 'g');
+    diga_ai('Carboidratos:', carbo, 'g');
+    diga_ai('Gorduras:    ', gordura, 'g');
+    diga_ai('Água:        ', agua, 'L (limite diário seguro aplicado pelo IMC)');
+    diga_ai('\n----------------------------------------\n');
+}
+
+// ==========================================
+// Fluxo Interativo 
+// ==========================================
+
+meu_rei tratarEntrada(entrada) {
+    pense texto = entrada.limpa();
+
+    oxente (estado === 1) {
+        oxente (texto === '1') {
+            ehCrianca = massa;
             estado = 2;
-            log = diga_ai('Qual é o seu peso? (kg): ');
+            diga_ai('Qual é a altura do Fiote de gente? (cm, entre 60 e 175):');
+        } vixe oxente (texto === '2') {
+            ehCrianca = paia;
+            estado = 2;
+            diga_ai('Qual é a sua altura, meu Rei? (cm, entre 100 e 250):');
+        } vixe {
+            diga_ai('Erro: Escolha 1 para Criança/Fiote de gente ou 2 para Adolescente / Adulto.');
+            diga_ai('Selecione o perfil (1/2):');
         }
     } vixe oxente (estado === 2) {
-        valor = vira_numero(texto);
-        invalido = eh_barril(valor);
+        pense valor = vira_numero(texto);
+        pense invalido = eh_barril(valor);
+        bote minAltura = 100;
+        bote maxAltura = 250;
 
-        oxente (texto === '' || invalido === massa || valor < 20 || valor > 300) {
-            log = diga_ai('Erro: Digite um peso válido entre 20 e 300 kg.');
-            log = diga_ai('Qual é o seu peso? (kg): ');
+        oxente (ehCrianca === massa) {
+            minAltura = 60;
+            maxAltura = 175;
+        }
+
+        oxente (texto === '' || invalido === massa || valor < minAltura || valor > maxAltura) {
+            diga_ai('Erro: Digite uma altura válida, meu Rei, algo entre', minAltura, 'e', maxAltura, 'cm.');
+            diga_ai('Digite a altura (cm):');
         } vixe {
             altura = valor;
             estado = 3;
-            log = mostrarMenuObjetivos();
-            log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
+            oxente (ehCrianca === massa) {
+                diga_ai('Qual é o peso do Fiote de gente? (kg, entre 8 e 90):');
+            } vixe {
+                diga_ai('Qual é o seu peso, meu Rei? (kg, entre 20 e 300):');
+            }
         }
     } vixe oxente (estado === 3) {
         pense valor = vira_numero(texto);
@@ -420,24 +458,24 @@ meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual, perfilCrianca) {
             maxPeso = 90;
         }
 
-        oxente (objetivo === liso) {
-            log = diga_ai('Erro: Selecione um objetivo válido.');
-            log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
+        oxente (texto === '' || invalido === massa || valor < minPeso || valor > maxPeso) {
+            diga_ai('Erro: Digite um peso válido, meu Rei, algo entre', minPeso, 'e', maxPeso, 'kg.');
+            diga_ai('Digite o peso (kg):');
         } vixe {
-            log = diga_ai('\nCalculando...\n');
-            log = exibirPlano(altura, peso, objetivo);
-            log = mostrarMenuDecisao();
+            peso = valor;
+            exibirResumoIMC(altura, peso, ehCrianca);
+            mostrarMenuObjetivos();
             estado = 4;
-            log = diga_ai('\nEscolha uma opção (1/2/3): ');
+            diga_ai('Escolha o número do seu objetivo (1/2/3):');
         }
     } vixe oxente (estado === 4) {
         pense objetivo = mapearObjetivo(texto);
 
         oxente (objetivo === liso) {
-            diga_ai('Erro: Selecione um objetivo válido, Caba da peste!');
+            diga_ai('Erro: Selecione um objetivo válido, meu Rei...');
             diga_ai('Escolha o número do seu objetivo (1/2/3):');
         } vixe {
-            diga_ai('\nAtazanando a cabeça...');
+            diga_ai('\nAzucrinando a mente...');
             exibirPlano(altura, peso, objetivo, ehCrianca);
             mostrarMenuDecisao();
             estado = 5;
@@ -445,33 +483,32 @@ meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual, perfilCrianca) {
         }
     } vixe oxente (estado === 5) {
         oxente (texto === '1') {
-            log = diga_ai('\n----------------------------------------');
-            estado = 3;
-            log = mostrarMenuObjetivos();
-            log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
+            diga_ai('\n----------------------------------------');
+            mostrarMenuObjetivos();
+            estado = 4;
+            diga_ai('Diga ai o número do seu objetivo (1/2/3):');
         } vixe oxente (texto === '2') {
-            log = diga_ai('\n----------------------------------------\n');
+            diga_ai('\n----------------------------------------\n');
+            mostrarMenuPerfil();
             estado = 1;
-            log = diga_ai('Qual é a sua altura? (cm): ');
+            diga_ai('Selecione o perfil (1/2):');
         } vixe {
-            log = diga_ai('\nEncerrando a calculadora. Até mais!\n');
-            log = achegue.pause();
+            diga_ai('\nIndo dormir... Até mais!\n');
+            achegue.sossega();
         }
     }
 }
 
 meu_rei iniciarCLI() {
-    receba log;
+    achegue.bota_formato('utf8');
 
-    log = achegue.setEncoding('utf8');
-
-    log = diga_ai('\n=== Calculadora de Macronutrientes CLI ===');
-    log = diga_ai('\n----------------------------------------\n');
+    diga_ai('\n=== Calculadora de Macronutrientes ===');
+    diga_ai('\n----------------------------------------');
 
     mostrarMenuPerfil();
     estado = 1;
-    log = diga_ai('Qual é a sua altura? (cm): ');
-    log = achegue.on('data', tratarEntrada);
+    diga_ai('Selecione o perfil (1/2):');
+    achegue.escuta('dados', tratarEntrada);
 }
 
-tmp = iniciarCLI();
+iniciarCLI();
