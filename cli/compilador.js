@@ -3,6 +3,7 @@ import { extname, resolve } from 'node:path'
 
 import { analisadorLexico } from '../Analisadores/analisador_lexico.js'
 import { analisadorSintatico } from '../Analisadores/analisador_sintatico.js'
+import { analisarSemantico } from '../Analisadores/analisador_semantico.js'
 import { gerarJS } from '../Transpilador/gerador_js.js'
 
 /**
@@ -21,6 +22,7 @@ export function compilar(caminhoEntrada) {
     const codigoFonte = readFileSync(caminho, 'utf8')
     const tokens = analisadorLexico(codigoFonte)
     const ast = analisadorSintatico(tokens)
+    const astValidada = analisarSemantico(ast)
 
-    return gerarJS(ast)
+    return gerarJS(astValidada)
 }
