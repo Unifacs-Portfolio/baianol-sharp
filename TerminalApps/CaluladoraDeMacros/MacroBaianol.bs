@@ -1,5 +1,5 @@
 // ==========================================
-// Estado global da CLI (Baianol#)
+// Estado global da CLI 
 // ==========================================
 
 bote estado = 1;
@@ -303,7 +303,7 @@ meu_rei calcularMacroGramas(caloriaAlvo, porcentagem, kcalPorGrama) {
 
 meu_rei mostrarMenuPerfil() {
     diga_ai('\nSelecione o perfil do Caba:');
-    diga_ai('1. Criança (até 12 anos)');
+    diga_ai('1. Criança/Fiote de gente (até 12 anos)');
     diga_ai('2. Adolescente / Adulto (13+ anos)');
 }
 
@@ -315,9 +315,9 @@ meu_rei mostrarMenuObjetivos() {
 }
 
 meu_rei mostrarMenuDecisao() {
-    diga_ai('O que deseja fazer agora meu rei?');
+    diga_ai('O que deseja fazer agora, meu Rei?');
     diga_ai('1. Ver macros para outro objetivo');
-    diga_ai('2. Fazer um cálculo totalmente novo para um novo caba');
+    diga_ai('2. Fazer um cálculo totalmente novo');
     diga_ai('3. Sair');
     diga_ai('\n----------------------------------------\n');
 }
@@ -405,23 +405,23 @@ meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual, perfilCrianca) {
 }
 
 // ==========================================
-// Fluxo Interativo (achegue / diga_ai)
+// Fluxo Interativo 
 // ==========================================
 
 meu_rei tratarEntrada(entrada) {
-    pense texto = entrada.trim();
+    pense texto = entrada.limpa();
 
     oxente (estado === 1) {
         oxente (texto === '1') {
             ehCrianca = massa;
             estado = 2;
-            diga_ai('Qual é a altura do Fiote de Gente? (cm, entre 60 e 175):');
+            diga_ai('Qual é a altura do Fiote de gente? (cm, entre 60 e 175):');
         } vixe oxente (texto === '2') {
             ehCrianca = paia;
             estado = 2;
             diga_ai('Qual é a sua altura, meu Rei? (cm, entre 100 e 250):');
         } vixe {
-            diga_ai('Erro: Escolha 1 para Criança ou 2 para Adolescente / Adulto.');
+            diga_ai('Erro: Escolha 1 para Criança/Fiote de gente ou 2 para Adolescente / Adulto.');
             diga_ai('Selecione o perfil (1/2):');
         }
     } vixe oxente (estado === 2) {
@@ -436,13 +436,13 @@ meu_rei tratarEntrada(entrada) {
         }
 
         oxente (texto === '' || invalido === massa || valor < minAltura || valor > maxAltura) {
-            diga_ai('Erro: Digite uma altura válida, Caba, algo entre', minAltura, 'e', maxAltura, 'cm.');
+            diga_ai('Erro: Digite uma altura válida, meu Rei, algo entre', minAltura, 'e', maxAltura, 'cm.');
             diga_ai('Digite a altura (cm):');
         } vixe {
             altura = valor;
             estado = 3;
             oxente (ehCrianca === massa) {
-                diga_ai('Qual é o peso do fiote de gente? (kg, entre 8 e 90):');
+                diga_ai('Qual é o peso do Fiote de gente? (kg, entre 8 e 90):');
             } vixe {
                 diga_ai('Qual é o seu peso, meu Rei? (kg, entre 20 e 300):');
             }
@@ -459,7 +459,7 @@ meu_rei tratarEntrada(entrada) {
         }
 
         oxente (texto === '' || invalido === massa || valor < minPeso || valor > maxPeso) {
-            diga_ai('Erro: Digite um peso válido, Caba, algo entre', minPeso, 'e', maxPeso, 'kg.');
+            diga_ai('Erro: Digite um peso válido, meu Rei, algo entre', minPeso, 'e', maxPeso, 'kg.');
             diga_ai('Digite o peso (kg):');
         } vixe {
             peso = valor;
@@ -472,10 +472,10 @@ meu_rei tratarEntrada(entrada) {
         pense objetivo = mapearObjetivo(texto);
 
         oxente (objetivo === liso) {
-            diga_ai('Erro: Selecione um objetivo válido, Caba da peste!');
+            diga_ai('Erro: Selecione um objetivo válido, meu Rei...');
             diga_ai('Escolha o número do seu objetivo (1/2/3):');
         } vixe {
-            diga_ai('\nAtazanando a cabeça...');
+            diga_ai('\nAzucrinando a mente...');
             exibirPlano(altura, peso, objetivo, ehCrianca);
             mostrarMenuDecisao();
             estado = 5;
@@ -486,29 +486,29 @@ meu_rei tratarEntrada(entrada) {
             diga_ai('\n----------------------------------------');
             mostrarMenuObjetivos();
             estado = 4;
-            diga_ai('Diga ai número do seu objetivo (1/2/3):');
+            diga_ai('Diga ai o número do seu objetivo (1/2/3):');
         } vixe oxente (texto === '2') {
             diga_ai('\n----------------------------------------\n');
             mostrarMenuPerfil();
             estado = 1;
             diga_ai('Selecione o perfil (1/2):');
         } vixe {
-            diga_ai('\nIndo Dormir... Até mais!\n');
-            achegue.pause();
+            diga_ai('\nIndo dormir... Até mais!\n');
+            achegue.sossega();
         }
     }
 }
 
 meu_rei iniciarCLI() {
-    achegue.setEncoding('utf8');
+    achegue.bota_formato('utf8');
 
-    diga_ai('\n=== Calculadora de Macronutrientes BAHIANO ===');
+    diga_ai('\n=== Calculadora de Macronutrientes ===');
     diga_ai('\n----------------------------------------');
 
     mostrarMenuPerfil();
     estado = 1;
     diga_ai('Selecione o perfil (1/2):');
-    achegue.on('data', tratarEntrada);
+    achegue.escuta('dados', tratarEntrada);
 }
 
 iniciarCLI();
