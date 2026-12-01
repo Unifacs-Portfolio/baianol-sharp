@@ -1,12 +1,18 @@
-receba stdin, stdout, estado, altura, peso, tmp;
+// ==========================================
+// Estado global da CLI (Baianol#)
+// ==========================================
 
-// ======================
-// Funções matemáticas
-// ======================
+bote estado = 1;
+bote ehCrianca = paia;
+bote altura = 0;
+bote peso = 0;
+
+// ==========================================
+// Funções matemáticas auxiliares
+// ==========================================
 
 meu_rei maximo(a, b) {
-    receba maior;
-    maior = b;
+    bote maior = b;
 
     oxente (a > b) {
         maior = a;
@@ -15,10 +21,19 @@ meu_rei maximo(a, b) {
     tome maior;
 }
 
+meu_rei minimo(a, b) {
+    bote menor = b;
+
+    oxente (a < b) {
+        menor = a;
+    }
+
+    tome menor;
+}
+
 meu_rei arredondar(valor) {
-    receba resto, inteiro;
-    resto = valor % 1;
-    inteiro = valor - resto;
+    pense resto = valor % 1;
+    bote inteiro = valor - resto;
 
     oxente (resto >= 0.5) {
         inteiro = inteiro + 1;
@@ -28,21 +43,110 @@ meu_rei arredondar(valor) {
 }
 
 meu_rei arredondarUmaCasa(valor) {
-    receba escalado, arredondado, resultado;
-    escalado = valor * 10;
-    arredondado = arredondar(escalado);
-    resultado = arredondado / 10;
+    pense escalado = valor * 10;
+    pense arredondado = arredondar(escalado);
+    pense resultado = arredondado / 10;
 
     tome resultado;
 }
 
-// =============================
-// Cálculos de Macronutrientes
-// =============================
+// ==========================================
+// IMC, Peso Ajustado e Avaliação Nutricional
+// ==========================================
+
+meu_rei calcularIMC(alturaCm, pesoKg) {
+    pense alturaMetros = alturaCm / 100;
+    pense imcBruto = pesoKg / (alturaMetros * alturaMetros);
+    pense imc = arredondarUmaCasa(imcBruto);
+
+    tome imc;
+}
+
+meu_rei calcularPesoReferencia(alturaCm, pesoKg, imc, perfilCrianca) {
+    pense alturaMetros = alturaCm / 100;
+    pense alturaQuadrado = alturaMetros * alturaMetros;
+    bote pesoRef = pesoKg;
+
+    oxente (perfilCrianca === massa) {
+        // Acima da faixa eutrófica infantil, aplica peso ajustado (fator 0.25)
+        oxente (imc > 18.5) {
+            pense pesoIdeal = 18.5 * alturaQuadrado;
+            pesoRef = pesoIdeal + ((pesoKg - pesoIdeal) * 0.25);
+        }
+    } vixe {
+        // Acima do IMC 25 (sobrepeso/obesidade), aplica peso ajustado clínico
+        // Peso Ajustado = Peso Ideal (IMC 25) + 25% do excesso de peso
+        oxente (imc > 25) {
+            pense pesoIdeal = 25 * alturaQuadrado;
+            pesoRef = pesoIdeal + ((pesoKg - pesoIdeal) * 0.25);
+        }
+    }
+
+    tome pesoRef;
+}
+
+meu_rei verificarDesnutricao(imc, perfilCrianca) {
+    bote desnutrido = paia;
+
+    oxente (perfilCrianca === massa) {
+        // Faixa de triagem infantil simplificada (IMC abaixo de 14.0)
+        oxente (imc < 14) {
+            desnutrido = massa;
+        }
+    } vixe {
+        // Referência OMS para adultos (IMC abaixo de 18.5)
+        oxente (imc < 18.5) {
+            desnutrido = massa;
+        }
+    }
+
+    tome desnutrido;
+}
+
+meu_rei classificarIMC(imc, perfilCrianca) {
+    bote classificacao = '';
+
+    oxente (perfilCrianca === massa) {
+        oxente (imc < 13) {
+            classificacao = 'Possível desnutrição infantil acentuada (procure um pediatra)';
+        } vixe oxente (imc < 14) {
+            classificacao = 'Possível desnutrição / baixo peso infantil';
+        } vixe oxente (imc < 18.5) {
+            classificacao = 'Faixa esperada para crescimento infantil';
+        } vixe oxente (imc < 21) {
+            classificacao = 'Atenção: possível sobrepeso infantil';
+        } vixe {
+            classificacao = 'Atenção: possível obesidade infantil';
+        }
+    } vixe {
+        oxente (imc < 16) {
+            classificacao = 'Desnutrição grave (magreza grau III)';
+        } vixe oxente (imc < 17) {
+            classificacao = 'Desnutrição moderada (magreza grau II)';
+        } vixe oxente (imc < 18.5) {
+            classificacao = 'Desnutrição leve / abaixo do peso (magreza grau I)';
+        } vixe oxente (imc < 25) {
+            classificacao = 'Peso adequado (eutrofia)';
+        } vixe oxente (imc < 30) {
+            classificacao = 'Sobrepeso';
+        } vixe oxente (imc < 35) {
+            classificacao = 'Obesidade grau I';
+        } vixe oxente (imc < 40) {
+            classificacao = 'Obesidade grau II';
+        } vixe {
+            classificacao = 'Obesidade grau III (mórbida)';
+        }
+    }
+
+    tome classificacao;
+}
+
+// ==========================================
+// Cálculos de Calorias, Macros e Hidratação
+// ==========================================
 
 meu_rei mapearObjetivo(opcao) {
-    receba objetivo;
-    objetivo = liso;
+    bote objetivo = liso;
 
     oxente (opcao === '1') {
         objetivo = 'perda';
@@ -55,25 +159,12 @@ meu_rei mapearObjetivo(opcao) {
     tome objetivo;
 }
 
-meu_rei calcularCaloriaAlvo(caloriasBase, objetivo) {
-    receba reduzida, alvo;
-    alvo = caloriasBase;
+meu_rei obterDescricaoObjetivo(objetivo, desnutrido) {
+    bote descricao = '';
 
-    oxente (objetivo === 'perda') {
-        reduzida = caloriasBase - 300;
-        alvo = maximo(1200, reduzida);
-    } vixe oxente (objetivo === 'ganho') {
-        alvo = caloriasBase + 300;
-    }
-
-    tome alvo;
-}
-
-meu_rei obterDescricaoObjetivo(objetivo) {
-    receba descricao;
-    descricao = '';
-
-    oxente (objetivo === 'perda') {
+    oxente (desnutrido === massa && objetivo === 'perda') {
+        descricao = 'recuperação nutricional (déficit bloqueado por IMC baixo)';
+    } vixe oxente (objetivo === 'perda') {
         descricao = 'perda de peso';
     } vixe oxente (objetivo === 'manutencao') {
         descricao = 'manutenção de peso';
@@ -84,63 +175,137 @@ meu_rei obterDescricaoObjetivo(objetivo) {
     tome descricao;
 }
 
-meu_rei obterPctProteina(objetivo) {
-    receba pct;
-    pct = 0.30;
+meu_rei calcularCaloriasBase(alturaCm, pesoKg, imc, perfilCrianca) {
+    pense pesoCalculo = calcularPesoReferencia(alturaCm, pesoKg, imc, perfilCrianca);
+    bote gasto = 0;
 
-    oxente (objetivo === 'ganho') {
-        pct = 0.25;
+    oxente (perfilCrianca === massa) {
+        // Estimativa energética infantil usando peso ajustado quando necessário
+        gasto = (20 * pesoCalculo) + (10 * alturaCm);
+    } vixe {
+        // Baseada em Mifflin-St Jeor (ponto médio) com fator de atividade leve (1.4)
+        pense tmb = (10 * pesoCalculo) + (6.25 * alturaCm) - 200;
+        gasto = maximo(1200, tmb * 1.4);
+    }
+
+    pense caloriasBase = arredondar(gasto);
+    tome caloriasBase;
+}
+
+meu_rei calcularCaloriaAlvo(caloriasBase, objetivo, perfilCrianca, desnutrido) {
+    bote alvo = caloriasBase;
+
+    oxente (desnutrido === massa) {
+        // Em quadro de desnutrição, prioriza recuperação gradual e nunca aplica déficit
+        oxente (perfilCrianca === massa) {
+            alvo = caloriasBase + 200;
+        } vixe {
+            alvo = caloriasBase + 350;
+        }
+    } vixe oxente (perfilCrianca === massa) {
+        oxente (objetivo === 'perda') {
+            alvo = maximo(1000, caloriasBase - 150);
+        } vixe oxente (objetivo === 'ganho') {
+            alvo = caloriasBase + 200;
+        }
+    } vixe {
+        oxente (objetivo === 'perda') {
+            alvo = maximo(1200, caloriasBase - 400);
+        } vixe oxente (objetivo === 'ganho') {
+            alvo = caloriasBase + 350;
+        }
+    }
+
+    tome alvo;
+}
+
+meu_rei obterPctProteina(objetivo, perfilCrianca, desnutrido) {
+    bote pct = 0.25;
+
+    oxente (perfilCrianca === massa) {
+        pct = 0.20;
+    } vixe oxente (desnutrido === paia && objetivo === 'perda') {
+        pct = 0.30;
     }
 
     tome pct;
 }
 
-meu_rei obterPctCarbo(objetivo) {
-    receba pct;
-    pct = 0.45;
+meu_rei obterPctCarbo(objetivo, perfilCrianca, desnutrido) {
+    bote pct = 0.50;
 
-    oxente (objetivo === 'ganho') {
+    oxente (perfilCrianca === massa) {
+        pct = 0.50;
+    } vixe oxente (desnutrido === massa || objetivo === 'ganho') {
         pct = 0.55;
+    } vixe oxente (objetivo === 'perda') {
+        pct = 0.45;
     }
 
     tome pct;
 }
 
-meu_rei obterPctGordura(objetivo) {
-    receba pct;
-    pct = 0.25;
+meu_rei obterPctGordura(objetivo, perfilCrianca, desnutrido) {
+    bote pct = 0.25;
 
-    oxente (objetivo === 'ganho') {
+    oxente (perfilCrianca === massa) {
+        pct = 0.30;
+    } vixe oxente (desnutrido === massa || objetivo === 'ganho') {
         pct = 0.20;
     }
 
     tome pct;
 }
 
-meu_rei calcularAgua(pesoAtual, objetivo) {
-    receba aguaBruta, agua;
-    aguaBruta = pesoAtual * 0.035;
+meu_rei calcularAgua(alturaCm, pesoKg, imc, objetivo, perfilCrianca) {
+    pense pesoCalculo = calcularPesoReferencia(alturaCm, pesoKg, imc, perfilCrianca);
+    bote aguaBruta = 0;
 
-    oxente (objetivo === 'ganho') {
-        aguaBruta = pesoAtual * 0.04;
+    oxente (perfilCrianca === massa) {
+        // Regra pediátrica de Holliday-Segar sobre o peso de referência (mL -> L)
+        bote ml = 0;
+        oxente (pesoCalculo <= 10) {
+            ml = pesoCalculo * 100;
+        } vixe oxente (pesoCalculo <= 20) {
+            ml = 1000 + ((pesoCalculo - 10) * 50);
+        } vixe {
+            ml = 1500 + ((pesoCalculo - 20) * 20);
+        }
+
+        // Limite seguro infantil: entre 0.8 L e 2.5 L por dia
+        aguaBruta = maximo(0.8, minimo(2.5, ml / 1000));
+    } vixe {
+        // Taxa ajustada pela tabela de IMC sobre o peso de referência
+        bote taxa = 0.035;
+        oxente (imc <= 25 && objetivo === 'ganho') {
+            taxa = 0.04;
+        }
+
+        // Limite fisiológico seguro para adultos: entre 1.5 L e 4.0 L por dia
+        aguaBruta = maximo(1.5, minimo(4.0, pesoCalculo * taxa));
     }
 
-    agua = arredondarUmaCasa(aguaBruta);
+    pense agua = arredondarUmaCasa(aguaBruta);
     tome agua;
 }
 
 meu_rei calcularMacroGramas(caloriaAlvo, porcentagem, kcalPorGrama) {
-    receba caloriasMacro, gramasBrutas, gramas;
-    caloriasMacro = caloriaAlvo * porcentagem;
-    gramasBrutas = caloriasMacro / kcalPorGrama;
-    gramas = arredondar(gramasBrutas);
+    pense caloriasMacro = caloriaAlvo * porcentagem;
+    pense gramasBrutas = caloriasMacro / kcalPorGrama;
+    pense gramas = arredondar(gramasBrutas);
 
     tome gramas;
 }
 
-// =======================
+// ==========================================
 // Exibição no Terminal
-// =======================
+// ==========================================
+
+meu_rei mostrarMenuPerfil() {
+    diga_ai('\nSelecione o perfil do Caba:');
+    diga_ai('1. Criança (até 12 anos)');
+    diga_ai('2. Adolescente / Adulto (13+ anos)');
+}
 
 meu_rei mostrarMenuObjetivos() {
     receba log;
@@ -188,14 +353,36 @@ meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual) {
     log = diga_ai('\n----------------------------------------\n');
 }
 
-// ===================
-// Fluxo Interativo
-// ===================
+meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual, perfilCrianca) {
+    pense imc = calcularIMC(alturaAtual, pesoAtual);
+    pense desnutrido = verificarDesnutricao(imc, perfilCrianca);
+    pense classificacao = classificarIMC(imc, perfilCrianca);
+    pense pesoRef = arredondarUmaCasa(calcularPesoReferencia(alturaAtual, pesoAtual, imc, perfilCrianca));
+    pense caloriasBase = calcularCaloriasBase(alturaAtual, pesoAtual, imc, perfilCrianca);
+    pense caloriaAlvo = calcularCaloriaAlvo(caloriasBase, objetivoAtual, perfilCrianca, desnutrido);
+    pense descricao = obterDescricaoObjetivo(objetivoAtual, desnutrido);
 
-meu_rei tratarEntrada(entrada) {
-    receba texto, valor, invalido, objetivo, log;
+    pense pctProteina = obterPctProteina(objetivoAtual, perfilCrianca, desnutrido);
+    pense pctCarbo = obterPctCarbo(objetivoAtual, perfilCrianca, desnutrido);
+    pense pctGordura = obterPctGordura(objetivoAtual, perfilCrianca, desnutrido);
 
-    texto = entrada.trim();
+    pense proteina = calcularMacroGramas(caloriaAlvo, pctProteina, 4);
+    pense carbo = calcularMacroGramas(caloriaAlvo, pctCarbo, 4);
+    pense gordura = calcularMacroGramas(caloriaAlvo, pctGordura, 9);
+    pense agua = calcularAgua(alturaAtual, pesoAtual, imc, objetivoAtual, perfilCrianca);
+
+    bote perfilTexto = 'Adulto/Adolescente';
+    oxente (perfilCrianca === massa) {
+        perfilTexto = 'Criança';
+    }
+
+    diga_ai('\n----------------------------------------\n');
+    diga_ai('Perfil:', perfilTexto, '|', pesoAtual, 'kg |', alturaAtual, 'cm | IMC:', imc);
+    diga_ai('Avaliação IMC:', classificacao);
+
+    oxente (pesoRef < pesoAtual) {
+        diga_ai('Peso ajustado usado nos cálculos:', pesoRef, 'kg');
+    }
 
     oxente (estado === 1) {
         valor = vira_numero(texto);
@@ -217,13 +404,21 @@ meu_rei tratarEntrada(entrada) {
             log = diga_ai('Erro: Digite um peso válido entre 20 e 300 kg.');
             log = diga_ai('Qual é o seu peso? (kg): ');
         } vixe {
-            peso = valor;
+            altura = valor;
             estado = 3;
             log = mostrarMenuObjetivos();
             log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
         }
     } vixe oxente (estado === 3) {
-        objetivo = mapearObjetivo(texto);
+        pense valor = vira_numero(texto);
+        pense invalido = eh_barril(valor);
+        bote minPeso = 20;
+        bote maxPeso = 300;
+
+        oxente (ehCrianca === massa) {
+            minPeso = 8;
+            maxPeso = 90;
+        }
 
         oxente (objetivo === liso) {
             log = diga_ai('Erro: Selecione um objetivo válido.');
@@ -236,6 +431,19 @@ meu_rei tratarEntrada(entrada) {
             log = diga_ai('\nEscolha uma opção (1/2/3): ');
         }
     } vixe oxente (estado === 4) {
+        pense objetivo = mapearObjetivo(texto);
+
+        oxente (objetivo === liso) {
+            diga_ai('Erro: Selecione um objetivo válido, Caba da peste!');
+            diga_ai('Escolha o número do seu objetivo (1/2/3):');
+        } vixe {
+            diga_ai('\nAtazanando a cabeça...');
+            exibirPlano(altura, peso, objetivo, ehCrianca);
+            mostrarMenuDecisao();
+            estado = 5;
+            diga_ai('\nEscolha uma opção (1/2/3):');
+        }
+    } vixe oxente (estado === 5) {
         oxente (texto === '1') {
             log = diga_ai('\n----------------------------------------');
             estado = 3;
@@ -260,6 +468,7 @@ meu_rei iniciarCLI() {
     log = diga_ai('\n=== Calculadora de Macronutrientes CLI ===');
     log = diga_ai('\n----------------------------------------\n');
 
+    mostrarMenuPerfil();
     estado = 1;
     log = diga_ai('Qual é a sua altura? (cm): ');
     log = achegue.on('data', tratarEntrada);
