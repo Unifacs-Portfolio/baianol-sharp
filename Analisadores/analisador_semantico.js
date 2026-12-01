@@ -1,7 +1,12 @@
 /**
  * Mapa de funções e APIs nativas do Baianol# -> JavaScript.
  */
-export const NATIVAS_BAIANOL = new Set([ 'vira_numero', 'eh_barril', 'diga_ai', 'achegue'])
+export const NATIVAS_BAIANOL = {
+    vira_numero: 'Number',
+    eh_barril: 'isNaN',
+    diga_ai: 'console.log',
+    achegue: 'process.stdin'
+}
 
 /**
  * @param {import('./analisador_sintatico.js').NoAST} ast
