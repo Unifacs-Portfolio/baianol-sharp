@@ -1,4 +1,19 @@
 /**
+ * Mapa de funções e APIs nativas do Baianol# -> JavaScript.
+ */
+const NATIVAS_BAIANOL = {
+    vira_numero: 'Number',
+    eh_barril: 'isNaN',
+    resenha: 'console',
+    diga_ai: 'console.log',
+    corre: 'process'
+}
+
+function traduzirIdentificador(nome) {
+    return Object.hasOwn(NATIVAS_BAIANOL, nome) ? NATIVAS_BAIANOL[nome] : nome
+}
+
+/**
  * Transpilador Baianol -> JavaScript.
  * Recebe a AST do analisadorSintatico e converte para código JS válido.
  */
@@ -23,7 +38,7 @@ function visitar(no, recuo = 0) {
             const params = no.parametros.join(', ')
             const prefixo = no.assincrona ? 'async function' : 'function'
             const cabecalho = `${indent}${prefixo} ${no.nome}(${params}) {\n`
-            
+
             const corpoStr = no.corpo
                 .map(cmd => visitar(cmd, recuo + 1))
                 .filter(Boolean)
@@ -44,7 +59,7 @@ function visitar(no, recuo = 0) {
                 .map(cmd => visitar(cmd, recuo + 1))
                 .filter(Boolean)
                 .join('\n')
-            
+
             return `${indent}{\n${comandosStr}${comandosStr ? '\n' : ''}${indent}}`
         }
 
@@ -53,9 +68,9 @@ function visitar(no, recuo = 0) {
                 const declsStr = no.declaracoes
                     .map(d => d.valor ? `${d.nome} = ${visitar(d.valor, 0)}` : d.nome)
                     .join(', ')
-                return `${indent}${no.modificador || 'let'} ${declsStr};`
+                return `${indent}${no.modificador || 'var'} ${declsStr};`
             }
-            return `${indent}let ${no.nomes.join(', ')};`
+            return `${indent}${no.modificador || 'var'} ${no.nomes.join(', ')};`
         }
 
         case 'comando_vazio': {
@@ -105,7 +120,7 @@ function visitar(no, recuo = 0) {
             const initStr = no.inicializacao ? visitar(no.inicializacao, 0).replace(/;$/, '') : ''
             const condStr = no.condicao ? visitar(no.condicao, 0) : ''
             const atualStr = no.atualizacao ? visitar(no.atualizacao, 0).replace(/;$/, '') : ''
-            
+
             let resultado = `${indent}for (${initStr}; ${condStr}; ${atualStr}) `
             if (no.corpo.tipo === 'bloco') {
                 resultado += visitar(no.corpo, recuo).trimStart()
@@ -117,9 +132,9 @@ function visitar(no, recuo = 0) {
 
         case 'tentar_capturar': {
             const tentarStr = visitar(no.blocoTentar, recuo).trimStart()
-            const paramErro = no.parametroErro ? `(${no.parametroErro})` : ''
+            const paramErro = no.parametroErro ? ` (${no.parametroErro})` : ''
             const capturarStr = visitar(no.blocoCapturar, recuo).trimStart()
-            return `${indent}try ${tentarStr} catch ${paramErro} ${capturarStr}`
+            return `${indent}try ${tentarStr} catch${paramErro} ${capturarStr}`
         }
 
         case 'continuar': {
@@ -165,13 +180,15 @@ function visitar(no, recuo = 0) {
         }
 
         case 'chamada_funcao': {
+            const funcaoStr = traduzirIdentificador(no.funcao)
             const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
-            return `${indent}${no.destino} = ${no.funcao}(${argsStr});`
+            return `${indent}${no.destino} = ${funcaoStr}(${argsStr});`
         }
 
         case 'alocacao': {
+            const construtorStr = traduzirIdentificador(no.construtor)
             const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
-            return `${indent}${no.destino} = new ${no.construtor}(${argsStr});`
+            return `${indent}${no.destino} = new ${construtorStr}(${argsStr});`
         }
 
         case 'expressao_binaria': {
@@ -198,8 +215,9 @@ function visitar(no, recuo = 0) {
         }
 
         case 'expressao_alocacao': {
+            const construtorStr = traduzirIdentificador(no.construtor)
             const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
-            return `new ${no.construtor}(${argsStr})`
+            return `new ${construtorStr}(${argsStr})`
         }
 
         case 'aguardar': {
@@ -215,7 +233,7 @@ function visitar(no, recuo = 0) {
             return 'this'
 
         case 'identificador':
-            return no.nome
+            return traduzirIdentificador(no.nome)
 
         case 'literal_numero':
             return String(no.valor)
