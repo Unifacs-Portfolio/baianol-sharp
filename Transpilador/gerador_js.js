@@ -4,9 +4,22 @@
 const NATIVAS_BAIANOL = {
     vira_numero: 'Number',
     eh_barril: 'isNaN',
-    resenha: 'console',
     diga_ai: 'console.log',
-    corre: 'process'
+    achegue: 'process.stdin'
+}
+
+const METODOS_BAIANOL = {
+    limpa: 'trim',
+    bota_formato: 'setEncoding',
+    escuta: 'on',
+    sossega: 'pause',
+    fala: 'log'
+}
+
+const EVENTOS_BAIANOL = {
+    dados: 'data',
+    fim: 'end',
+    erro: 'error'
 }
 
 function traduzirIdentificador(nome) {
@@ -20,6 +33,26 @@ function traduzirIdentificador(nome) {
 export function gerarJS(ast) {
     if (!ast) return ''
     return visitar(ast, 0)
+}
+
+function traduzirMetodo(nome) {
+    return Object.hasOwn(METODOS_BAIANOL, nome) ? METODOS_BAIANOL[nome] : nome
+}
+
+function formatarArgumentosMetodo(nomeMetodo, argumentos) {
+    return argumentos
+        .map((arg, indice) => {
+            if (
+                nomeMetodo === 'escuta' &&
+                indice === 0 &&
+                arg.tipo === 'literal_texto' &&
+                Object.hasOwn(EVENTOS_BAIANOL, arg.valor)
+            ) {
+                return JSON.stringify(EVENTOS_BAIANOL[arg.valor])
+            }
+            return visitar(arg, 0)
+        })
+        .join(', ')
 }
 
 function visitar(no, recuo = 0) {
@@ -175,8 +208,9 @@ function visitar(no, recuo = 0) {
 
         case 'chamada_metodo': {
             const receptorStr = visitar(no.receptor, 0)
-            const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
-            return `${indent}${no.destino} = ${receptorStr}.${no.metodo}(${argsStr});`
+            const metodoStr = traduzirMetodo(no.metodo)
+            const argsStr = formatarArgumentosMetodo(no.metodo, no.argumentos)
+            return `${indent}${no.destino} = ${receptorStr}.${metodoStr}(${argsStr});`
         }
 
         case 'chamada_funcao': {
@@ -210,6 +244,12 @@ function visitar(no, recuo = 0) {
         }
 
         case 'expressao_chamada': {
+            if (no.chamado.tipo === 'acesso_membro') {
+                const objetoStr = visitar(no.chamado.objeto, 0)
+                const metodoStr = traduzirMetodo(no.chamado.propriedade)
+                const argsStr = formatarArgumentosMetodo(no.chamado.propriedade, no.argumentos)
+                return `${objetoStr}.${metodoStr}(${argsStr})`
+            }
             const argsStr = no.argumentos.map(arg => visitar(arg, 0)).join(', ')
             return `${visitar(no.chamado, 0)}(${argsStr})`
         }

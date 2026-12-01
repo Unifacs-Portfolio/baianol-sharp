@@ -4,16 +4,8 @@
 export const NATIVAS_BAIANOL = {
     vira_numero: 'Number',
     eh_barril: 'isNaN',
-    resenha: 'console',
     diga_ai: 'console.log',
-    corre: 'process'
-}
-
-const SUGESTOES_JS_PARA_BAIANOL = {
-    Number: 'vira_numero',
-    isNaN: 'eh_barril',
-    console: 'resenha (ou diga_ai para console.log)',
-    process: 'corre'
+    achegue: 'process.stdin'
 }
 
 /**
@@ -88,13 +80,8 @@ export function analisarSemantico(ast) {
 
         if (permitirNativa && ehNativa(nome)) return
 
-        const sugestao = SUGESTOES_JS_PARA_BAIANOL[nome]
-            ? ` Dica: use "${SUGESTOES_JS_PARA_BAIANOL[nome]}" no lugar de "${nome}".`
-            : ''
-
         throw new Error(
-            `Erro semântico${formatarPosicao(posicao)}: O identificador "${nome}" não foi declarado no Baianol. ` +
-            `Acesso direto a APIs do JavaScript (como 'console', 'process', 'Number' ou 'isNaN') é proibido.${sugestao}`
+            `Erro semântico${formatarPosicao(posicao)}: O identificador "${nome}" não foi declarado no Baianol.`
         )
     }
 
