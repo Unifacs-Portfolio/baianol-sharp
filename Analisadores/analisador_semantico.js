@@ -19,7 +19,7 @@ export function analisarSemantico(ast) {
     const escopos = [new Set()]
 
     function ehNativa(nome) {
-        return NATIVAS_BAIANOL.has(nome)
+        return Object.hasOwn(NATIVAS_BAIANOL, nome)
     }
 
     function formatarPosicao(posicao) {
