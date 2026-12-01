@@ -1,14 +1,7 @@
 /**
  * Mapa de funções e APIs nativas do Baianol# -> JavaScript.
  */
-const NATIVAS_BAIANOL = new Set(['vira_numero', 'eh_barril', 'diga_ai', 'corre'])
-
-const SUGESTOES_JS_PARA_BAIANOL = {
-    Number: 'vira_numero',
-    isNaN: 'eh_barril',
-    console: 'diga_ai',
-    process: 'corre'
-}
+export const NATIVAS_BAIANOL = new Set([ 'vira_numero', 'eh_barril', 'diga_ai', 'achegue'])
 
 /**
  * @param {import('./analisador_sintatico.js').NoAST} ast

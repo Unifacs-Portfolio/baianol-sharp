@@ -144,19 +144,19 @@ meu_rei calcularMacroGramas(caloriaAlvo, porcentagem, kcalPorGrama) {
 
 meu_rei mostrarMenuObjetivos() {
     receba log;
-    log = console.log('\nObjetivos disponíveis:');
-    log = console.log('1. Perda de peso');
-    log = console.log('2. Manutenção de peso');
-    log = console.log('3. Ganho de peso');
+    log = diga_ai('\nObjetivos disponíveis:');
+    log = diga_ai('1. Perda de peso');
+    log = diga_ai('2. Manutenção de peso');
+    log = diga_ai('3. Ganho de peso');
 }
 
 meu_rei mostrarMenuDecisao() {
     receba log;
-    log = console.log('O que deseja fazer agora?');
-    log = console.log('1. Ver macros para outro objetivo');
-    log = console.log('2. Fazer um cálculo totalmente novo');
-    log = console.log('3. Sair');
-    log = console.log('\n----------------------------------------\n');
+    log = diga_ai('O que deseja fazer agora?');
+    log = diga_ai('1. Ver macros para outro objetivo');
+    log = diga_ai('2. Fazer um cálculo totalmente novo');
+    log = diga_ai('3. Sair');
+    log = diga_ai('\n----------------------------------------\n');
 }
 
 meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual) {
@@ -177,15 +177,15 @@ meu_rei exibirPlano(alturaAtual, pesoAtual, objetivoAtual) {
     gordura = calcularMacroGramas(caloriaAlvo, pctGordura, 9);
     agua = calcularAgua(pesoAtual, objetivoAtual);
 
-    log = console.log('\n----------------------------------------\n');
-    log = console.log('Com', pesoAtual, 'kg e', alturaAtual, 'cm, sua meta é:', descricao);
-    log = console.log('\n----------------------------------------\n');
-    log = console.log('--- SEU PLANO DIÁRIO ---');
-    log = console.log('Proteínas:   ', proteina, 'g');
-    log = console.log('Carboidratos:', carbo, 'g');
-    log = console.log('Gorduras:    ', gordura, 'g');
-    log = console.log('Água:        ', agua, 'L\n');
-    log = console.log('\n----------------------------------------\n');
+    log = diga_ai('\n----------------------------------------\n');
+    log = diga_ai('Com', pesoAtual, 'kg e', alturaAtual, 'cm, sua meta é:', descricao);
+    log = diga_ai('\n----------------------------------------\n');
+    log = diga_ai('--- SEU PLANO DIÁRIO ---');
+    log = diga_ai('Proteínas:   ', proteina, 'g');
+    log = diga_ai('Carboidratos:', carbo, 'g');
+    log = diga_ai('Gorduras:    ', gordura, 'g');
+    log = diga_ai('Água:        ', agua, 'L\n');
+    log = diga_ai('\n----------------------------------------\n');
 }
 
 // ===================
@@ -198,56 +198,56 @@ meu_rei tratarEntrada(entrada) {
     texto = entrada.trim();
 
     oxente (estado === 1) {
-        valor = Number(texto);
-        invalido = isNaN(valor);
+        valor = vira_numero(texto);
+        invalido = eh_barril(valor);
 
         oxente (texto === '' || invalido === massa || valor < 100 || valor > 250) {
-            log = console.log('Erro: Digite uma altura válida entre 100 e 250 cm.');
-            log = stdout.write('Qual é a sua altura? (cm): ');
+            log = diga_ai('Erro: Digite uma altura válida entre 100 e 250 cm.');
+            log = diga_ai('Qual é a sua altura? (cm): ');
         } vixe {
             altura = valor;
             estado = 2;
-            log = stdout.write('Qual é o seu peso? (kg): ');
+            log = diga_ai('Qual é o seu peso? (kg): ');
         }
     } vixe oxente (estado === 2) {
-        valor = Number(texto);
-        invalido = isNaN(valor);
+        valor = vira_numero(texto);
+        invalido = eh_barril(valor);
 
         oxente (texto === '' || invalido === massa || valor < 20 || valor > 300) {
-            log = console.log('Erro: Digite um peso válido entre 20 e 300 kg.');
-            log = stdout.write('Qual é o seu peso? (kg): ');
+            log = diga_ai('Erro: Digite um peso válido entre 20 e 300 kg.');
+            log = diga_ai('Qual é o seu peso? (kg): ');
         } vixe {
             peso = valor;
             estado = 3;
             log = mostrarMenuObjetivos();
-            log = stdout.write('Escolha o número do seu objetivo (1/2/3): ');
+            log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
         }
     } vixe oxente (estado === 3) {
         objetivo = mapearObjetivo(texto);
 
         oxente (objetivo === liso) {
-            log = console.log('Erro: Selecione um objetivo válido.');
-            log = stdout.write('Escolha o número do seu objetivo (1/2/3): ');
+            log = diga_ai('Erro: Selecione um objetivo válido.');
+            log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
         } vixe {
-            log = console.log('\nCalculando...\n');
+            log = diga_ai('\nCalculando...\n');
             log = exibirPlano(altura, peso, objetivo);
             log = mostrarMenuDecisao();
             estado = 4;
-            log = stdout.write('\nEscolha uma opção (1/2/3): ');
+            log = diga_ai('\nEscolha uma opção (1/2/3): ');
         }
     } vixe oxente (estado === 4) {
         oxente (texto === '1') {
-            log = console.log('\n----------------------------------------');
+            log = diga_ai('\n----------------------------------------');
             estado = 3;
             log = mostrarMenuObjetivos();
-            log = stdout.write('Escolha o número do seu objetivo (1/2/3): ');
+            log = diga_ai('Escolha o número do seu objetivo (1/2/3): ');
         } vixe oxente (texto === '2') {
-            log = console.log('\n----------------------------------------\n');
+            log = diga_ai('\n----------------------------------------\n');
             estado = 1;
-            log = stdout.write('Qual é a sua altura? (cm): ');
+            log = diga_ai('Qual é a sua altura? (cm): ');
         } vixe {
-            log = console.log('\nEncerrando a calculadora. Até mais!\n');
-            log = stdin.pause();
+            log = diga_ai('\nEncerrando a calculadora. Até mais!\n');
+            log = achegue.pause();
         }
     }
 }
@@ -255,16 +255,14 @@ meu_rei tratarEntrada(entrada) {
 meu_rei iniciarCLI() {
     receba log;
 
-    stdin = process.stdin;
-    stdout = process.stdout;
-    log = stdin.setEncoding('utf8');
+    log = achegue.setEncoding('utf8');
 
-    log = console.log('\n=== Calculadora de Macronutrientes CLI ===');
-    log = console.log('\n----------------------------------------\n');
+    log = diga_ai('\n=== Calculadora de Macronutrientes CLI ===');
+    log = diga_ai('\n----------------------------------------\n');
 
     estado = 1;
-    log = stdout.write('Qual é a sua altura? (cm): ');
-    log = stdin.on('data', tratarEntrada);
+    log = diga_ai('Qual é a sua altura? (cm): ');
+    log = achegue.on('data', tratarEntrada);
 }
 
 tmp = iniciarCLI();

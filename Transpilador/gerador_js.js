@@ -5,7 +5,7 @@ const NATIVAS_BAIANOL = {
     vira_numero: 'Number',
     eh_barril: 'isNaN',
     diga_ai: 'console.log',
-    corre: 'process'
+    achegue: 'process.stdin'
 }
 
 function traduzirIdentificador(nome) {
