@@ -4,7 +4,6 @@
 const NATIVAS_BAIANOL = {
     vira_numero: 'Number',
     eh_barril: 'isNaN',
-    resenha: 'console',
     diga_ai: 'console.log',
     corre: 'process'
 }

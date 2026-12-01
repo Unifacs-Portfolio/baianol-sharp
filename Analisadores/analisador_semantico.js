@@ -1,18 +1,12 @@
 /**
  * Mapa de funções e APIs nativas do Baianol# -> JavaScript.
  */
-export const NATIVAS_BAIANOL = {
-    vira_numero: 'Number',
-    eh_barril: 'isNaN',
-    resenha: 'console',
-    diga_ai: 'console.log',
-    corre: 'process'
-}
+const NATIVAS_BAIANOL = new Set(['vira_numero', 'eh_barril', 'diga_ai', 'corre'])
 
 const SUGESTOES_JS_PARA_BAIANOL = {
     Number: 'vira_numero',
     isNaN: 'eh_barril',
-    console: 'resenha (ou diga_ai para console.log)',
+    console: 'diga_ai',
     process: 'corre'
 }
 
@@ -27,7 +21,7 @@ export function analisarSemantico(ast) {
     const escopos = [new Set()]
 
     function ehNativa(nome) {
-        return Object.hasOwn(NATIVAS_BAIANOL, nome)
+        return NATIVAS_BAIANOL.has(nome)
     }
 
     function formatarPosicao(posicao) {
