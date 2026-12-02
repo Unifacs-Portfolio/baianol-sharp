@@ -16,7 +16,7 @@ Dois comandos fazem tudo:
 ## Instalação
 
 ```bash
-git clone https://github.com/Unifacs-Portfolio/baianol-sharp.git
+git clone https://github.com/Unifacs-Portfolio/baianol-sharp
 cd baianol-sharp
 
 npm link          # atalhos globais apontando para este repositório
@@ -25,7 +25,22 @@ npm install -g .  # instalação global a partir do código local
 ```
 ---
 
-## Primeiro programa
+## Programa em Ação
+
+```bash
+
+npm run bsx -- ./TerminalApps/CalculadoraDeMacros/MacroBaianol.bs
+npm run bsc -- ./TerminalApps/CalculadoraDeMacros/MacroBaianol.bs
+
+npm run bsx -- ./TerminalApps/DiarioNutri/diarioNutricional.bs
+npm run bsc -- ./TerminalApps/DiarioNutri/diarioNutricional.bs
+
+npm run bsx -- ./TerminalApps/Organizador/organizadorBaianol.bs
+npm run bsc -- ./TerminalApps/Organizador/organizadorBaianol.bs
+
+```
+
+## Programa Exemplo
 
 Crie `ola.bs`:
 
@@ -173,5 +188,17 @@ baianol-sharp
 ├── Transpilador
 │   └── gerador_js.js             # `gerarJS(ast)`: AST → string de JavaScript
 ├── bsconfig.example.json         # Modelo de bsconfig.json com as opções do bsc
-└── package.json                  # Metadados do pacote, comandos bsc/bsx e versão do Node
+├── package.json                  # Metadados do pacote, comandos bsc/bsx e versão do Node
+└── readme.md                     # Arquivo com a explicação do código
 ```
+
+---
+---
+
+# Links importantes
+
+
+- [Link do Slide](https://canva.link/apresentacaobaianol)
+
+- [Link da Documentação](https://drive.google.com/file/d/1SR1wwn8xhaDEh4ZQ9z55JrX0MXcKvK64/view?usp=drive_link)
+
