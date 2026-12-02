@@ -1,0 +1,20 @@
+{
+  "name": "baianol",
+  "version": "0.1.0",
+  "description": "Compilador e executor de arquivos Baianol (.bs)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "bin": {
+    "bsc": "./bin/bsc.js",
+    "bsx": "./bin/bsx.js"
+  },
+  "exports": {
+    "./register": "./cli/register.js"
+  },
+  "scripts": {
+    "bsc": "node ./bin/bsc.js",
+    "bsx": "node ./bin/bsx.js"
+  }
+}
