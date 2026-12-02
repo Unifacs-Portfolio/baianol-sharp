@@ -143,7 +143,7 @@ Você pode renderizar a saída gerada de três formas:
 - **Navegador local (automático):** se estiver utilizando o módulo `visualizador_mermaid.js`, chame `abrirDiagramaNoNavegador()` para gerar um arquivo HTML estilizado (`diagrama.html`) e abri-lo automaticamente no navegador padrão (ajuste o caminho do `import` conforme a pasta onde o arquivo estiver salvo):
 
 ```javascript
-import { abrirDiagramaNoNavegador } from './visualizador_mermaid.js'
+import { abrirDiagramaNoNavegador } from './Diagrama/visualizador_mermaid.js'
 
 // Gera diagrama.html e abre no navegador (o segundo parâmetro é opcional)
 await abrirDiagramaNoNavegador(codigoMermaid, 'diagrama.html')
