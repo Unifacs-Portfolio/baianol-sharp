@@ -1,179 +1,168 @@
 # Baianol#
 
-Compilador e executor da linguagem Baianol# (arquivos `.bs`).
+> Uma linguagem de programação com sotaque baiano que vira JavaScript.
+
+**Baianol#** é uma linguagem de programação em português, com palavras-chave baianas (`oxente`, `vixe`, `meu_rei`, `massa`, `paia`...), e o seu toolchain completo: analisador léxico, analisador sintático, analisador semântico e transpilador para JavaScript. Os arquivos usam a extensão `.bs`.
+
+Dois comandos fazem tudo:
+
+- **`bsc`** compila `.bs` em `.js`.
+- **`bsx`** compila em memória e executa direto, sem gerar arquivo.
 
 ## Requisitos
-
-- Node.js **22.15+** (necessário para `module.registerHooks()`).
+- **Node.js 22.15 ou superior** 
 
 ## Instalação
 
 ```bash
+git clone https://github.com/Unifacs-Portfolio/baianol-sharp.git
+cd baianol-sharp
+
 npm link          # atalhos globais apontando para este repositório
 # ou
 npm install -g .  # instalação global a partir do código local
 ```
+---
+## Primeiro programa
 
-Após isso, os comandos `bsc` e `bsx` ficam disponíveis no terminal. Neste repositório, use também `npm run bsc` / `npm run bsx`.
+Crie `ola.bs`:
 
-## Comandos
-
-| Ação | Comando |
-| --- | --- |
-| Compilar `.bs` em `.js` | `bsc arquivo.bs` |
-| Compilar em memória e executar | `bsx arquivo.bs` |
-
-### `bsc` — compilar
-
-```bash
-bsc src/app.bs                       # gera src/app.js
-bsc src/a.bs src/b.bs                # compila vários arquivos
-bsc src/app.bs -o dist/app.js        # escolhe o destino (somente 1 entrada)
-bsc src/app.bs --outDir build        # sobrescreve compilerOptions.outDir
-bsc -p configs/bsconfig.json         # usa uma configuração específica
-bsc                                  # compila os arquivos de "files"
-bsc --noEmit src/app.bs             # valida sem gravar .js
-```
-
-| Opção | Descrição |
-| --- | --- |
-| `-o`, `--out <arquivo.js>` | Arquivo de saída; só vale para um arquivo de entrada. |
-| `--outDir <pasta>` | Pasta de destino; substitui `compilerOptions.outDir`. |
-| `--rootDir <pasta>` | Base dos caminhos relativos; substitui `compilerOptions.rootDir`. |
-| `--noEmit` | Executa léxico, sintático e gerador, mas não grava nada. |
-| `-p`, `--project <arquivo>` | Aponta outro `bsconfig.json`. |
-| `-h`, `--help` / `-v`, `--version` | Ajuda e versão. |
-
-### `bsx` — executar direto
-
-```bash
-bsx src/app.bs                       # executa sem gerar arquivo
-bsx src/app.bs arg1 arg2             # argumentos repassados ao programa
-```
-
-O `bsx` inicia o Node com o hook de `.bs` registrado. O código é transformado em memória — não há arquivo temporário nem compilação em etapa separada. O `process.exitCode` do programa é propagado.
-
-## Loader do Node
-
-O registro também é exportado como `baianol/register`, permitindo usar o Node diretamente:
-
-```bash
-node --import baianol/register src/app.bs
-```
-
-O loader usa `module.registerHooks()` (substituto de `module.register()`, deprecado no Node 25.9/DEP0205). Os hooks são síncronos e rodam na mesma thread do programa.
-
-## `bsconfig.json`
-
-O `bsc` procura um `bsconfig.json` no diretório atual e nos diretórios acima. O `bsx` ignora a configuração e sempre executa.
-
-```json
-{
-  "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "noEmit": false
-  },
-  "files": ["src/app.bs"]
+```text
+// Fatorial e uma saudação
+pense nome = "Bahia";
+meu_rei saudar(quem) {
+    tome "Oxente, " + quem + "!";
 }
+
+meu_rei fatorial(n) {
+    oxente (n <= 1) {
+        tome 1;
+    }
+    bote r = 1;
+    adiante (bote i = 2; i <= n; i = i + 1) {
+        r = r * i;
+    }
+    tome r;
+}
+
+diga_ai(saudar(nome));
+diga_ai("5! =", fatorial(5));
+```
+Execute direto:
+
+```console
+$ bsx ola.bs
+Oxente, Bahia!
+5! = 120
+```
+Ou compile e olhe o JavaScript gerado:
+
+```console
+$ bsc ola.bs
+gerado: /caminho/para/ola.js
 ```
 
-- `outDir`: destino dos `.js`. Sem ele, o `.js` fica ao lado do `.bs`.
-- `rootDir`: base para calcular o caminho relativo dentro de `outDir`.
-- `noEmit`: valida o código sem gravar arquivos.
-- `files`: compilados quando `bsc` é chamado sem arquivos na linha de comando.
+```js
+const nome = "Bahia";
+function saudar(quem) {
+  return (("Oxente, " + quem) + "!");
+}
 
-O arquivo é JSON válido, sem comentários. Veja `bsconfig.example.json`.
+function fatorial(n) {
+  if ((n <= 1)) {
+    return 1;
+  }
+  let r = 1;
+  for (let i = 2; (i <= n); i = (i + 1)) {
+    r = (r * i);
+  }
+  return r;
+}
 
-## Como funciona
-
+console.log(saudar(nome));
+console.log("5! =", fatorial(5));
 ```
-arquivo.bs
-   -> leitura do fonte
-   -> analisadorLexico()      tokens (identificadores, números, palavras-chave...)
-   -> analisadorSintatico()   AST
-   -> gerarJS(ast)            string de JavaScript
-   -> bsc: writeFile(.js)  |  bsx: hook load() devolve a string ao Node
-```
+---
 
-A pipeline compartilhada fica em `cli/compilador.js`. Ela é síncrona para poder ser reutilizada pelo hook `load()`.
+## A linguagem
 
+### Palavras-chave
+
+| Baianol# | JavaScript | Significado |
+| --- | --- | --- |
+| `pense` | `const` | Constante (exige valor inicial). |
+| `bote` | `let` | Variável com escopo de bloco. |
+| `receba` | `var` | Variável com escopo de função. |
+| `meu_rei` | `function` | Declara uma função. |
+| `leseira` | `async` | Função assíncrona: `leseira meu_rei f() { ... }`. |
+| `perainda` | `await` | Espera uma promessa. |
+| `tome` | `return` | Retorna um valor. |
+| `oxente` | `if` | Condicional. |
+| `vixe` | `else` | Alternativa do `oxente`. |
+| `paletada` | `while` | Laço com condição. |
+| `adiante` | `for` | Laço com inicialização, condição e atualização. |
+| `bora` | `continue` | Pula para a próxima volta do laço. |
+| `friza` | `break` | Sai do laço. |
+| `se_ligue` | `try` | Bloco protegido. |
+| `deu_ruim` | `catch` | Trata o erro: `deu_ruim (e) { ... }`. |
+| `namoral` | `new` | Instancia: `namoral Pessoa("Ana")`. |
+| `criatura` | `this` | O objeto atual. |
+| `massa` | `true` | Verdadeiro. |
+| `paia` | `false` | Falso. |
+| `liso` | `null` | Nulo. |
+
+### Funções e APIs nativas
+
+O Baianol# não enxerga os globais do JavaScript (`console`, `Math`, `process`, `Date`...). O acesso ao ambiente é feito por estes nomes:
+
+| Baianol# | JavaScript | Observação |
+| --- | --- | --- |
+| `diga_ai(...)` | `console.log(...)` | Imprime no terminal. |
+| `vira_numero(x)` | `Number(x)` | Converte para número. |
+| `eh_barril(x)` | `isNaN(x)` | `massa` quando não é número. |
+| `achegue` | `process.stdin` | Entrada padrão. |
+
+Métodos traduzidos (valem em qualquer objeto):
+
+| Baianol# | JavaScript |
+| --- | --- |
+| `.limpa()` | `.trim()` |
+| `.bota_formato(f)` | `.setEncoding(f)` |
+| `.escuta(evento, fn)` | `.on(evento, fn)` |
+| `.sossega()` | `.pause()` |
+| `.fala(...)` | `.log(...)` |
+
+Em `.escuta(...)`, o nome do evento também é traduzido: `'dados'` → `'data'`, `'fim'` → `'end'`, `'erro'` → `'error'`.
+Todos os outros métodos de objetos JavaScript funcionam normalmente (`.charAt()`, `.length`, `.replace()`, `.push()`...), porque o acesso é feito a partir de uma variável sua.
+
+---
 ## Estrutura do projeto
 
-| Caminho | Função |
-| --- | --- |
-| `Analisadores/analisador_lexico.js` | Lexer e vocabulário `SyntaxKind` (palavras-chave do subdialeto). |
-| `Analisadores/analisador_sintatico.js` | Parser descendente recursivo e conversão da AST para Mermaid. |
-| `Transpilador/gerador_js.js` | **Pendente**: `gerarJS(ast) => string`. |
-| `cli/compilador.js` | Pipeline `.bs` → tokens → AST → JS. |
-| `cli/config.js` | Leitura e normalização do `bsconfig.json`. |
-| `cli/register.js` | Hook `load()` de `.bs` registrado com `registerHooks()`. |
-| `bin/bsc.js` | Comando `bsc`: argumentos, configuração, cálculo do destino e gravação. |
-| `bin/bsx.js` | Comando `bsx`: inicia o Node com o hook e executa o `.bs`. |
-
-## Gerador de JavaScript
-
-A CLI já cuida de ler, analisar, gravar e executar. Falta implementar `gerarJS(ast)` em `Transpilador/gerador_js.js`: recebe a AST devolvida pelo parser e deve retornar uma string com o JavaScript equivalente.
-
-## Visualização da AST em Mermaid
-
-O analisador sintático exporta a função `astParaMermaid(ast)`, que percorre a Árvore Sintática Abstrata gerada pelo parser e devolve um fluxograma no formato [Mermaid](https://mermaid.js.org/) (`flowchart TD`).
-
-### 1. Gerando o código Mermaid
-
-Importe o léxico e o sintático em um script Node.js (`.js` com ES Modules) para transformar um código Baianol# em diagrama:
-
-```javascript
-import fs from 'node:fs/promises'
-import { analisadorLexico } from './Analisadores/analisador_lexico.js'
-import { analisadorSintatico, astParaMermaid } from './Analisadores/analisador_sintatico.js'
-
-// 1. Leia o código-fonte (.bs) ou passe uma string diretamente
-const codigo = await fs.readFile('./src/app.bs', 'utf8')
-
-// 2. Execute a análise léxica e a análise sintática para obter a AST
-const tokens = analisadorLexico(codigo)
-const ast = analisadorSintatico(tokens)
-
-// 3. Converta a AST em texto Mermaid
-const codigoMermaid = astParaMermaid(ast)
-console.log(codigoMermaid)
+```text
+baianol-sharp
+│
+├── Analisadores
+│   ├── analisador_lexico.js      # Lexer e vocabulário `SyntaxKind`
+│   ├── analisador_semantico.js   # Escopos, declarações e nomes nativos
+│   └── analisador_sintatico.js   # Parser descendente recursivo e conversão da AST para Mermaid
+├── bin
+│   ├── bsc.js                    # Argumentos, configuração, destino e gravação
+│   └── bsx.js                    # Inicia o Node e executa o `.bs`
+├── cli
+│   ├── compilador.js             # Pipeline `.bs` → tokens → AST → validação → JS
+│   ├── config.js                 # Leitura e normalização do `bsconfig.json`
+│   └── register.js               # Hook `load()` de `.bs` registrado com `registerHooks()`
+├── Diagrama                 
+│   └── visualizador_mermaid.js   # Gera e abre o HTML com o diagrama da AST
+├── TerminalApps                      
+│   ├── CaluladoraDeMacros
+│   │   └── MacroBaianol.bs       # Calcula IMC, calorias-alvo, distribuição de macronutrientes e água, de acordo com o perfil e o objetivo
+│   ├── DiarioNutri
+│   │   └── diarioNutricional.bs  # Registra alimentos consumidos, mostra relatório e saldo diário, metas e cadastro de novos alimentos
+│   └── Organizador
+│       └── organizadorBaianol.bs # Organizador de treinos com categorias, exercícios e dias da semana
+├── Transpilador
+│   └── gerador_js.js             # `gerarJS(ast)`: AST → string de JavaScript
+├── bsconfig.example.json         # Modelo de bsconfig.json com as opções do bsc
+└── package.json                  # Metadados do pacote, comandos bsc/bsx e versão do Node
 ```
-
-Execute o script no terminal:
-
-```bash
-node seu_script.js
-```
-
-### 2. Visualizando o diagrama
-
-Você pode renderizar a saída gerada de três formas:
-
-- **Mermaid Live Editor:** copie o texto impresso no terminal e cole em [mermaid.live](https://mermaid.live).
-- **Markdown / GitHub:** cole a saída dentro de um bloco de código marcado como `mermaid` no seu `.md`.
-- **Navegador local (automático):** se estiver utilizando o módulo `visualizador_mermaid.js`, chame `abrirDiagramaNoNavegador()` para gerar um arquivo HTML estilizado (`diagrama.html`) e abri-lo automaticamente no navegador padrão (ajuste o caminho do `import` conforme a pasta onde o arquivo estiver salvo):
-
-```javascript
-import { abrirDiagramaNoNavegador } from './visualizador_mermaid.js'
-
-// Gera diagrama.html e abre no navegador (o segundo parâmetro é opcional)
-await abrirDiagramaNoNavegador(codigoMermaid, 'diagrama.html')
-```
-
-### 3. Legenda dos nós gerados
-
-Cada categoria da AST recebe um formato e uma cor próprios no diagrama:
-
-| Categoria | Formato | Representa |
-| --- | --- | --- |
-| `raiz` | Hexágono `{{ }}` | Nó inicial `programa`. |
-| `comando` | Retângulo `[ ]` | Declarações, condicionais (`oxente`), laços (`paletada`, `adiante`), chamadas e atribuições. |
-| `bloco` | Sub-rotina `[[ ]]` | Agrupamento de instruções (`{ ... }`). |
-| `operador` | Círculo `(( ))` | Operadores binários/unários, `perainda`, acesso a membro e índice. |
-| `valor` | Pílula `([ ])` | Identificadores, `criatura` e literais (números, textos, booleanos, nulo, regex e arrays). |
-
-## Histórico desta branch
-
-- O comando antigo `baianol build` / `baianol run` foi removido em favor de `bsc` / `bsx`.
-- `module.register()` foi substituído por `module.registerHooks()`.
