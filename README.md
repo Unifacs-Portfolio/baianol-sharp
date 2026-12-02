@@ -10,6 +10,7 @@ Dois comandos fazem tudo:
 - **`bsx`** compila em memória e executa direto, sem gerar arquivo.
 
 ## Requisitos
+
 - **Node.js 22.15 ou superior** 
 
 ## Instalação
@@ -23,6 +24,7 @@ npm link          # atalhos globais apontando para este repositório
 npm install -g .  # instalação global a partir do código local
 ```
 ---
+
 ## Primeiro programa
 
 Crie `ola.bs`:
@@ -30,6 +32,7 @@ Crie `ola.bs`:
 ```text
 // Fatorial e uma saudação
 pense nome = "Bahia";
+
 meu_rei saudar(quem) {
     tome "Oxente, " + quem + "!";
 }
@@ -48,6 +51,7 @@ meu_rei fatorial(n) {
 diga_ai(saudar(nome));
 diga_ai("5! =", fatorial(5));
 ```
+
 Execute direto:
 
 ```console
@@ -55,6 +59,7 @@ $ bsx ola.bs
 Oxente, Bahia!
 5! = 120
 ```
+
 Ou compile e olhe o JavaScript gerado:
 
 ```console
@@ -67,7 +72,6 @@ const nome = "Bahia";
 function saudar(quem) {
   return (("Oxente, " + quem) + "!");
 }
-
 function fatorial(n) {
   if ((n <= 1)) {
     return 1;
@@ -78,12 +82,11 @@ function fatorial(n) {
   }
   return r;
 }
-
 console.log(saudar(nome));
 console.log("5! =", fatorial(5));
 ```
----
 
+---
 ## A linguagem
 
 ### Palavras-chave
@@ -113,7 +116,7 @@ console.log("5! =", fatorial(5));
 
 ### Funções e APIs nativas
 
-O Baianol# não enxerga os globais do JavaScript (`console`, `Math`, `process`, `Date`...). O acesso ao ambiente é feito por estes nomes:
+No Baianol#, os globais do JavaScript (`console`, `Math`, `process`, `Date`...) não podem ser usados diretamente pelo nome: o analisador semântico os rejeita como "não declarados". O acesso ao ambiente é feito por estes nomes:
 
 | Baianol# | JavaScript | Observação |
 | --- | --- | --- |
@@ -133,9 +136,15 @@ Métodos traduzidos (valem em qualquer objeto):
 | `.fala(...)` | `.log(...)` |
 
 Em `.escuta(...)`, o nome do evento também é traduzido: `'dados'` → `'data'`, `'fim'` → `'end'`, `'erro'` → `'error'`.
+
 Todos os outros métodos de objetos JavaScript funcionam normalmente (`.charAt()`, `.length`, `.replace()`, `.push()`...), porque o acesso é feito a partir de uma variável sua.
 
+> **Segurança:** o Baianol# **não é uma sandbox**. A restrição acima é só uma checagem de nomes em tempo de compilação e não impede que um programa alcance `process`, `require` e outros recursos do Node por outros caminhos (por exemplo, via acesso por colchetes a `constructor`). 
+> 
+> Nunca execute arquivos `.bs` não confiáveis com `bsx` ou `node --import baianol/register`; use um ambiente isolado (container ou VM).
+
 ---
+
 ## Estrutura do projeto
 
 ```text
