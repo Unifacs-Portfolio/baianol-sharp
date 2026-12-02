@@ -102,6 +102,67 @@ console.log("5! =", fatorial(5));
 ```
 
 ---
+
+## Visualização da AST em Mermaid
+
+O analisador sintático exporta a função `astParaMermaid(ast)`, que percorre a Árvore Sintática Abstrata gerada pelo parser e devolve um fluxograma no formato [Mermaid](https://mermaid.js.org/) (`flowchart TD`).
+
+### Gerando o código Mermaid
+
+Importe o léxico e o sintático em um script Node.js (`.js` com ES Modules) para transformar um código Baianol# em diagrama:
+
+```javascript
+import fs from 'node:fs/promises'
+import { analisadorLexico } from './Analisadores/analisador_lexico.js'
+import { analisadorSintatico, astParaMermaid } from './Analisadores/analisador_sintatico.js'
+
+// 1. Leia o código-fonte (.bs) ou passe uma string diretamente
+const codigo = await fs.readFile('./src/app.bs', 'utf8')
+
+// 2. Execute a análise léxica e a análise sintática para obter a AST
+const tokens = analisadorLexico(codigo)
+const ast = analisadorSintatico(tokens)
+
+// 3. Converta a AST em texto Mermaid
+const codigoMermaid = astParaMermaid(ast)
+console.log(codigoMermaid)
+```
+
+Execute o script no terminal:
+
+```bash
+node seu_script.js
+```
+
+### Visualizando o diagrama
+
+Você pode renderizar a saída gerada de três formas:
+
+- **Mermaid Live Editor:** copie o texto impresso no terminal e cole em [mermaid.live](https://mermaid.live).
+- **Markdown / GitHub:** cole a saída dentro de um bloco de código marcado como `mermaid` no seu `.md`.
+- **Navegador local (automático):** se estiver utilizando o módulo `visualizador_mermaid.js`, chame `abrirDiagramaNoNavegador()` para gerar um arquivo HTML estilizado (`diagrama.html`) e abri-lo automaticamente no navegador padrão (ajuste o caminho do `import` conforme a pasta onde o arquivo estiver salvo):
+
+```javascript
+import { abrirDiagramaNoNavegador } from './visualizador_mermaid.js'
+
+// Gera diagrama.html e abre no navegador (o segundo parâmetro é opcional)
+await abrirDiagramaNoNavegador(codigoMermaid, 'diagrama.html')
+```
+
+### Legenda dos nós gerados
+
+Cada categoria da AST recebe um formato e uma cor próprios no diagrama:
+
+| Categoria | Formato | Representa |
+| --- | --- | --- |
+| `raiz` | Hexágono `{{ }}` | Nó inicial `programa`. |
+| `comando` | Retângulo `[ ]` | Declarações, condicionais (`oxente`), laços (`paletada`, `adiante`), chamadas e atribuições. |
+| `bloco` | Sub-rotina `[[ ]]` | Agrupamento de instruções (`{ ... }`). |
+| `operador` | Círculo `(( ))` | Operadores binários/unários, `perainda`, acesso a membro e índice. |
+| `valor` | Pílula `([ ])` | Identificadores, `criatura` e literais (números, textos, booleanos, nulo, regex e arrays). |
+
+---
+
 ## A linguagem
 
 ### Palavras-chave
