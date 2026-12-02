@@ -1,0 +1,1300 @@
+// ==========================================
+// Estado global da CLI (Baianol#)
+// ==========================================
+
+receba estado, aviso;
+
+receba treinosData, diasConcluidosStr;
+
+receba rascunhoId, rascunhoLetra, rascunhoNome, rascunhoExercicios, rascunhoDias;
+
+receba catAtualId, exAtualIndice, treinoAlvoId, diaAtivo, acaoConfirmacao;
+
+// ======================
+// Funções utilitárias de String e Matemática
+// ======================
+
+meu_rei tamanhoStr(s) {
+    bote i = 0;
+    bote c = s.charAt(i);
+    paletada (c !== '') {
+        i = i + 1;
+        c = s.charAt(i);
+    }
+    tome i;
+}
+
+meu_rei repetirEspacos(qtd) {
+    bote res = '';
+    bote i = 0;
+    paletada (i < qtd) {
+        res = res + ' ';
+        i = i + 1;
+    }
+    tome res;
+}
+
+meu_rei ehDigito(c) {
+    bote ok = paia;
+    oxente (c === '0' || c === '1' || c === '2' || c === '3' || c === '4') {
+        ok = massa;
+    } vixe oxente (c === '5' || c === '6' || c === '7' || c === '8' || c === '9') {
+        ok = massa;
+    }
+    tome ok;
+}
+
+meu_rei obterParte(str, sep, indiceAlvo) {
+    pense len = tamanhoStr(str);
+    bote i = 0;
+    bote atual = 0;
+    bote parte = '';
+    bote res = '';
+
+    paletada (i < len) {
+        pense c = str.charAt(i);
+        oxente (c === sep) {
+            oxente (atual === indiceAlvo) {
+                res = parte;
+            }
+            atual = atual + 1;
+            parte = '';
+        } vixe {
+            oxente (atual === indiceAlvo) {
+                parte = parte + c;
+            }
+        }
+        i = i + 1;
+    }
+
+    oxente (atual === indiceAlvo) {
+        res = parte;
+    }
+    tome res;
+}
+
+meu_rei contarPartes(str, sep) {
+    bote cont = 0;
+    oxente (str !== '') {
+        pense len = tamanhoStr(str);
+        bote i = 0;
+        cont = 1;
+        paletada (i < len) {
+            pense c = str.charAt(i);
+            oxente (c === sep) {
+                cont = cont + 1;
+            }
+            i = i + 1;
+        }
+    }
+    tome cont;
+}
+
+meu_rei contemItem(listaStr, sep, item) {
+    pense total = contarPartes(listaStr, sep);
+    bote i = 0;
+    bote achou = paia;
+    paletada (i < total && achou === paia) {
+        pense atual = obterParte(listaStr, sep, i);
+        oxente (atual === item) {
+            achou = massa;
+        }
+        i = i + 1;
+    }
+    tome achou;
+}
+
+meu_rei adicionarItemUnico(listaStr, sep, item) {
+    pense existe = contemItem(listaStr, sep, item);
+    bote res = listaStr + sep + item;
+    oxente (existe === massa) {
+        res = listaStr;
+    } vixe oxente (listaStr === '') {
+        res = item;
+    }
+    tome res;
+}
+
+meu_rei removerItemPorIndice(listaStr, sep, indiceRemover) {
+    pense total = contarPartes(listaStr, sep);
+    bote i = 0;
+    bote novaLista = '';
+    paletada (i < total) {
+        oxente (i !== indiceRemover) {
+            pense item = obterParte(listaStr, sep, i);
+            oxente (novaLista === '') {
+                novaLista = item;
+            } vixe {
+                novaLista = novaLista + sep + item;
+            }
+        }
+        i = i + 1;
+    }
+    tome novaLista;
+}
+
+meu_rei removerItemPorValor(listaStr, sep, valorRemover) {
+    pense total = contarPartes(listaStr, sep);
+    bote i = 0;
+    bote novaLista = '';
+    paletada (i < total) {
+        pense item = obterParte(listaStr, sep, i);
+        oxente (item !== valorRemover) {
+            oxente (novaLista === '') {
+                novaLista = item;
+            } vixe {
+                novaLista = novaLista + sep + item;
+            }
+        }
+        i = i + 1;
+    }
+    tome novaLista;
+}
+
+meu_rei ordenarIndicesDias(listaStr) {
+    bote d = 0;
+    bote novaLista = '';
+    paletada (d < 7) {
+        pense diaStr = '' + d;
+        pense achou = contemItem(listaStr, ',', diaStr);
+        oxente (achou === massa) {
+            oxente (novaLista === '') {
+                novaLista = diaStr;
+            } vixe {
+                novaLista = novaLista + ',' + diaStr;
+            }
+        }
+        d = d + 1;
+    }
+    tome novaLista;
+}
+
+// ======================
+// Dados Fixos: Dias da Semana e Catálogo de Exercícios
+// ======================
+
+meu_rei obterNomeDia(indice) {
+    bote res = '';
+    oxente (indice === 0) { res = 'Segunda-feira'; }
+    oxente (indice === 1) { res = 'Terça-feira'; }
+    oxente (indice === 2) { res = 'Quarta-feira'; }
+    oxente (indice === 3) { res = 'Quinta-feira'; }
+    oxente (indice === 4) { res = 'Sexta-feira'; }
+    oxente (indice === 5) { res = 'Sábado'; }
+    oxente (indice === 6) { res = 'Domingo'; }
+    tome res;
+}
+
+meu_rei obterNomeCurtoDia(indice) {
+    bote res = '';
+    oxente (indice === 0) { res = 'Segunda'; }
+    oxente (indice === 1) { res = 'Terça'; }
+    oxente (indice === 2) { res = 'Quarta'; }
+    oxente (indice === 3) { res = 'Quinta'; }
+    oxente (indice === 4) { res = 'Sexta'; }
+    oxente (indice === 5) { res = 'Sábado'; }
+    oxente (indice === 6) { res = 'Domingo'; }
+    tome res;
+}
+
+meu_rei obterTotalCategorias() {
+    tome 7;
+}
+
+meu_rei obterNomeCategoria(catId) {
+    bote res = '';
+    oxente (catId === 1) { res = 'Aquecimento geral'; }
+    oxente (catId === 2) { res = 'Mobilidade + alongamento'; }
+    oxente (catId === 3) { res = 'Membros superiores — empurrar'; }
+    oxente (catId === 4) { res = 'Membros superiores — puxar'; }
+    oxente (catId === 5) { res = 'Membros inferiores'; }
+    oxente (catId === 6) { res = 'Core'; }
+    oxente (catId === 7) { res = 'Cardio'; }
+    tome res;
+}
+
+meu_rei obterTipoCategoria(catId) {
+    bote res = 'forca';
+    oxente (catId === 1 || catId === 7) {
+        res = 'cardio';
+    }
+    tome res;
+}
+
+meu_rei obterQtdExerciciosCategoria(catId) {
+    bote res = 0;
+    oxente (catId === 1) { res = 3; }
+    oxente (catId === 2) { res = 5; }
+    oxente (catId === 3) { res = 6; }
+    oxente (catId === 4) { res = 5; }
+    oxente (catId === 5) { res = 6; }
+    oxente (catId === 6) { res = 5; }
+    oxente (catId === 7) { res = 2; }
+    tome res;
+}
+
+// Retorna string serializada: nome|tipo|campo1|campo2|campo3
+// Cardio: nome|cardio|duracao|velocidade|
+// Forca:  nome|forca|series|repeticoes|carga
+meu_rei obterDadosExercicio(catId, exIdx) {
+    bote res = '';
+    oxente (catId === 1) {
+        oxente (exIdx === 1) { res = 'Esteira — caminhada leve|cardio|05:00|4,5km/h'; }
+        oxente (exIdx === 2) { res = 'Bicicleta — ritmo leve|cardio|05:00|3,0km/h'; }
+        oxente (exIdx === 3) { res = 'Elíptico — ritmo leve|cardio|05:00|5,0km/h'; }
+    } vixe oxente (catId === 2) {
+        oxente (exIdx === 1) { res = 'Rotações de ombro|forca|2|10|0kg'; }
+        oxente (exIdx === 2) { res = 'Rotações de quadril|forca|2|10|0kg'; }
+        oxente (exIdx === 3) { res = 'Rotações de tornozelo|forca|2|10|0kg'; }
+        oxente (exIdx === 4) { res = 'Agachamento sem peso|forca|2|12|0kg'; }
+        oxente (exIdx === 5) { res = 'Balanços de perna|forca|2|10|0kg'; }
+    } vixe oxente (catId === 3) {
+        oxente (exIdx === 1) { res = 'Supino reto|forca|3|10|20kg'; }
+        oxente (exIdx === 2) { res = 'Supino inclinado|forca|3|10|18kg'; }
+        oxente (exIdx === 3) { res = 'Crucifixo com halteres|forca|3|12|10kg'; }
+        oxente (exIdx === 4) { res = 'Desenvolvimento de ombros|forca|3|10|12kg'; }
+        oxente (exIdx === 5) { res = 'Elevação lateral|forca|3|12|8kg'; }
+        oxente (exIdx === 6) { res = 'Tríceps na polia|forca|3|12|15kg'; }
+    } vixe oxente (catId === 4) {
+        oxente (exIdx === 1) { res = 'Puxada frontal|forca|3|10|35kg'; }
+        oxente (exIdx === 2) { res = 'Remada baixa|forca|3|10|35kg'; }
+        oxente (exIdx === 3) { res = 'Remada curvada|forca|3|10|25kg'; }
+        oxente (exIdx === 4) { res = 'Rosca direta|forca|3|12|12kg'; }
+        oxente (exIdx === 5) { res = 'Rosca martelo|forca|3|12|10kg'; }
+    } vixe oxente (catId === 5) {
+        oxente (exIdx === 1) { res = 'Agachamento livre|forca|3|10|30kg'; }
+        oxente (exIdx === 2) { res = 'Leg press 45°|forca|3|10|80kg'; }
+        oxente (exIdx === 3) { res = 'Cadeira extensora|forca|3|12|35kg'; }
+        oxente (exIdx === 4) { res = 'Mesa flexora|forca|3|12|30kg'; }
+        oxente (exIdx === 5) { res = 'Elevação pélvica|forca|3|12|40kg'; }
+        oxente (exIdx === 6) { res = 'Panturrilha em pé|forca|4|15|30kg'; }
+    } vixe oxente (catId === 6) {
+        oxente (exIdx === 1) { res = 'Prancha|forca|3|12|0kg'; }
+        oxente (exIdx === 2) { res = 'Ab wheel|forca|3|12|0kg'; }
+        oxente (exIdx === 3) { res = 'Pallof press|forca|3|12|10kg'; }
+        oxente (exIdx === 4) { res = 'Abdominal 90°|forca|3|15|0kg'; }
+        oxente (exIdx === 5) { res = 'Hiperextensão lombar|forca|3|12|0kg'; }
+    } vixe oxente (catId === 7) {
+        oxente (exIdx === 1) { res = 'Corrida na esteira|cardio|20:00|7,0km/h'; }
+        oxente (exIdx === 2) { res = 'Bicicleta ergométrica|cardio|20:00|5,0km/h'; }
+    }
+    tome res;
+}
+
+// ======================
+// Funções Auxiliares de Formatação e Lógica
+// ======================
+
+meu_rei imprimirCabecalho(titulo, subtitulo) {
+    pense linha = '==================================================';
+    diga_ai(linha);
+
+    pense tituloUp = titulo.toUpperCase();
+    bote espacos = (50 - tamanhoStr(titulo)) / 2;
+    espacos = espacos - (espacos % 1);
+    oxente (espacos < 0) {
+        espacos = 0;
+    }
+    diga_ai(repetirEspacos(espacos) + tituloUp);
+
+    oxente (subtitulo !== '') {
+        pense subtituloUp = subtitulo.toUpperCase();
+        bote espacosSub = (50 - tamanhoStr(subtitulo)) / 2;
+        espacosSub = espacosSub - (espacosSub % 1);
+        oxente (espacosSub < 0) {
+            espacosSub = 0;
+        }
+        diga_ai(repetirEspacos(espacosSub) + subtituloUp);
+    }
+    diga_ai(linha);
+}
+
+meu_rei imprimirAviso() {
+    oxente (aviso !== '') {
+        diga_ai('\n[AVISO]: ' + aviso);
+        aviso = '';
+    }
+}
+
+meu_rei iniciarTela() {
+    diga_ai('\n--------------------------------------------------\n');
+}
+
+meu_rei formatarDias(diasStr) {
+    bote resultado = 'Sem dias definidos';
+    oxente (diasStr !== '') {
+        pense total = contarPartes(diasStr, ',');
+        pense ultimo = total - 1;
+        bote i = 0;
+        resultado = '';
+        paletada (i < total) {
+            pense parte = obterParte(diasStr, ',', i);
+            pense idx = vira_numero(parte);
+            pense nome = obterNomeCurtoDia(idx);
+            oxente (i === 0) {
+                resultado = nome;
+            } vixe oxente (i === ultimo) {
+                resultado = resultado + ' e ' + nome;
+            } vixe {
+                resultado = resultado + ', ' + nome;
+            }
+            i = i + 1;
+        }
+    }
+    tome resultado;
+}
+
+meu_rei lerDiasDigitados(entrada) {
+    pense len = tamanhoStr(entrada);
+    bote i = 0;
+    bote numAtual = '';
+    bote selecionados = '';
+    bote invalido = paia;
+    bote res = '';
+
+    paletada (i <= len && invalido === paia) {
+        bote c = '';
+        oxente (i < len) {
+            c = entrada.charAt(i);
+        }
+
+        pense ehDig = ehDigito(c);
+        oxente (ehDig === massa) {
+            numAtual = numAtual + c;
+        } vixe {
+            oxente (numAtual !== '') {
+                pense num = vira_numero(numAtual);
+                oxente (num < 1 || num > 7) {
+                    invalido = massa;
+                } vixe {
+                    pense idxDia = num - 1;
+                    pense diaStr = '' + idxDia;
+                    selecionados = adicionarItemUnico(selecionados, ',', diaStr);
+                    numAtual = '';
+                }
+            } vixe oxente (c !== '' && c !== ' ' && c !== ',' && c !== ';') {
+                invalido = massa;
+            }
+        }
+        i = i + 1;
+    }
+
+    oxente (invalido === paia) {
+        res = ordenarIndicesDias(selecionados);
+    }
+    tome res;
+}
+
+// Formato de cada exercício no rascunho: catId:exIdx
+meu_rei exercicioJaNoRascunho(catId, exIdx) {
+    pense chave = catId + ':' + exIdx;
+    pense res = contemItem(rascunhoExercicios, ';', chave);
+    tome res;
+}
+
+meu_rei exibirExerciciosPorCategoria(listaEx, multilinha) {
+    oxente (listaEx === '') {
+        diga_ai('  (Nenhum exercício adicionado)');
+    } vixe {
+        pense totalEx = contarPartes(listaEx, ';');
+        pense totalCats = obterTotalCategorias();
+        bote catId = 1;
+        bote contador = 1;
+
+        paletada (catId <= totalCats) {
+            bote temNaCat = paia;
+            bote i = 0;
+            paletada (i < totalEx) {
+                pense item = obterParte(listaEx, ';', i);
+                pense cId = vira_numero(obterParte(item, ':', 0));
+                oxente (cId === catId) {
+                    temNaCat = massa;
+                }
+                i = i + 1;
+            }
+
+            oxente (temNaCat === massa) {
+                pense nomeCat = obterNomeCategoria(catId);
+                pense nomeCatUp = nomeCat.toUpperCase();
+                diga_ai('\n' + nomeCatUp + '\n');
+                bote j = 0;
+                paletada (j < totalEx) {
+                    pense itemJ = obterParte(listaEx, ';', j);
+                    pense cIdJ = vira_numero(obterParte(itemJ, ':', 0));
+                    oxente (cIdJ === catId) {
+                        pense eIdx = vira_numero(obterParte(itemJ, ':', 1));
+                        pense dados = obterDadosExercicio(cIdJ, eIdx);
+                        pense nome = obterParte(dados, '|', 0);
+                        pense tipo = obterParte(dados, '|', 1);
+                        pense p1 = obterParte(dados, '|', 2);
+                        pense p2 = obterParte(dados, '|', 3);
+                        pense p3 = obterParte(dados, '|', 4);
+
+                        diga_ai('  ' + contador + '. ' + nome);
+                        oxente (tipo === 'cardio') {
+                            diga_ai('     Duração: ' + p1);
+                            diga_ai('     Velocidade: ' + p2);
+                        } vixe oxente (multilinha === massa) {
+                            diga_ai('     Séries: ' + p1);
+                            diga_ai('     Repetições: ' + p2);
+                            diga_ai('     Carga: ' + p3);
+                        } vixe {
+                            diga_ai('     Séries: ' + p1 + ' | Repetições: ' + p2 + ' | Carga: ' + p3);
+                        }
+                        diga_ai('');
+                        contador = contador + 1;
+                    }
+                    j = j + 1;
+                }
+            }
+            catId = catId + 1;
+        }
+    }
+}
+
+// === = ===
+// Gerenciamento de Treinos em Memória
+// Formato treinosData: id|letra|nome|exercicios|dias
+// === = ===
+
+meu_rei obterLetraPorIndice(idx) {
+    pense alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    bote res = 'X';
+    oxente (idx >= 0 && idx < 26) {
+        res = alfabeto.charAt(idx);
+    }
+    tome res;
+}
+
+meu_rei proximaLetraTreino() {
+    pense total = contarPartes(treinosData, '#');
+    bote i = 0;
+    bote res = 'Z';
+    bote achou = paia;
+    paletada (i < 26 && achou === paia) {
+        pense letraCand = obterLetraPorIndice(i);
+        bote usada = paia;
+        bote t = 0;
+        paletada (t < total) {
+            pense reg = obterParte(treinosData, '#', t);
+            pense letraExistente = obterParte(reg, '|', 1);
+            oxente (letraExistente === letraCand) {
+                usada = massa;
+            }
+            t = t + 1;
+        }
+        oxente (usada === paia) {
+            res = letraCand;
+            achou = massa;
+        }
+        i = i + 1;
+    }
+    tome res;
+}
+
+meu_rei iniciarNovoRascunho() {
+    rascunhoId = '';
+    rascunhoLetra = proximaLetraTreino();
+    rascunhoNome = 'Treino ' + rascunhoLetra;
+    rascunhoExercicios = '';
+    rascunhoDias = '';
+}
+
+meu_rei carregarRascunhoDeTreino(indiceTreino) {
+    pense reg = obterParte(treinosData, '#', indiceTreino);
+    rascunhoId = obterParte(reg, '|', 0);
+    rascunhoLetra = obterParte(reg, '|', 1);
+    rascunhoNome = obterParte(reg, '|', 2);
+    rascunhoExercicios = obterParte(reg, '|', 3);
+    rascunhoDias = obterParte(reg, '|', 4);
+}
+
+meu_rei salvarRascunhoEmMemoria() {
+    oxente (rascunhoId === '') {
+        pense totalAtual = contarPartes(treinosData, '#');
+        pense novoTotal = totalAtual + 1;
+        rascunhoId = 'T' + novoTotal + '_' + rascunhoLetra;
+    }
+
+    rascunhoDias = ordenarIndicesDias(rascunhoDias);
+    pense novoRegistro = rascunhoId + '|' + rascunhoLetra + '|' + rascunhoNome + '|' + rascunhoExercicios + '|' + rascunhoDias;
+
+    pense total = contarPartes(treinosData, '#');
+    bote i = 0;
+    bote novaLista = '';
+    bote encontrou = paia;
+
+    paletada (i < total) {
+        bote reg = obterParte(treinosData, '#', i);
+        pense idAtual = obterParte(reg, '|', 0);
+        oxente (idAtual === rascunhoId) {
+            reg = novoRegistro;
+            encontrou = massa;
+        }
+        oxente (novaLista === '') {
+            novaLista = reg;
+        } vixe {
+            novaLista = novaLista + '#' + reg;
+        }
+        i = i + 1;
+    }
+
+    oxente (encontrou === paia) {
+        oxente (novaLista === '') {
+            novaLista = novoRegistro;
+        } vixe {
+            novaLista = novaLista + '#' + novoRegistro;
+        }
+    }
+
+    treinosData = novaLista;
+}
+
+// === = ===
+// Renderização das Telas
+// === = ===
+
+meu_rei mostrarMenuPrincipal() {
+    iniciarTela();
+    pense total = contarPartes(treinosData, '#');
+
+    oxente (total > 0) {
+        imprimirCabecalho('ORGANIZADOR DE TREINO', '');
+        diga_ai('\nTREINOS CADASTRADOS\n');
+        bote i = 0;
+        paletada (i < total) {
+            pense reg = obterParte(treinosData, '#', i);
+            pense nome = obterParte(reg, '|', 2);
+            pense dias = obterParte(reg, '|', 4);
+            pense diasFmt = formatarDias(dias);
+            pense numItem = i + 1;
+            diga_ai('[' + numItem + '] ' + nome + ' — ' + diasFmt);
+            i = i + 1;
+        }
+        diga_ai('\n--------------------------------------------------');
+        diga_ai('MENU PRINCIPAL\n');
+        diga_ai('[1] Criar novo treino');
+        diga_ai('[2] Editar treino existente');
+        diga_ai('[3] Excluir treino');
+        diga_ai('[4] Visualizar treinos cadastrados');
+        diga_ai('[5] Acessar rotina (Dashboard)');
+        diga_ai('[0] Sair');
+    } vixe {
+        imprimirCabecalho('ORGANIZADOR DE TREINO', '');
+        diga_ai('\nVocê ainda não possui treinos cadastrados.');
+        diga_ai('\n--------------------------------------------------');
+        diga_ai('MENU PRINCIPAL\n');
+        diga_ai('[1] Criar primeiro treino');
+        diga_ai('[0] Sair');
+    }
+
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarSelecionarCategorias() {
+    iniciarTela();
+    pense titulo = 'NOVO TREINO — ' + rascunhoNome;
+    imprimirCabecalho(titulo, 'SELEÇÃO DE CATEGORIAS');
+    diga_ai('\nCATEGORIAS DISPONÍVEIS\n');
+
+    pense totalCats = obterTotalCategorias();
+    bote i = 1;
+    paletada (i <= totalCats) {
+        pense nomeCat = obterNomeCategoria(i);
+        diga_ai('[' + i + '] ' + nomeCat);
+        i = i + 1;
+    }
+
+    pense qtdEx = contarPartes(rascunhoExercicios, ';');
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('EXERCÍCIOS ADICIONADOS: ' + qtdEx + '\n');
+    diga_ai('[0] Finalizar seleção de exercícios');
+    imprimirAviso();
+    diga_ai('\nEscolha uma categoria: ');
+}
+
+meu_rei mostrarSelecionarExercicios() {
+    iniciarTela();
+    pense titulo = 'NOVO TREINO — ' + rascunhoNome;
+    pense nomeCatAtual = obterNomeCategoria(catAtualId);
+    pense subtitulo = 'CATEGORIA: ' + nomeCatAtual;
+    imprimirCabecalho(titulo, subtitulo);
+    diga_ai('\nEXERCÍCIOS DISPONÍVEIS\n');
+
+    pense totalEx = obterQtdExerciciosCategoria(catAtualId);
+    bote i = 1;
+    paletada (i <= totalEx) {
+        pense dados = obterDadosExercicio(catAtualId, i);
+        pense nome = obterParte(dados, '|', 0);
+        bote tag = '';
+        pense jaTem = exercicioJaNoRascunho(catAtualId, i);
+        oxente (jaTem === massa) {
+            tag = ' (Já adicionado)';
+        }
+        diga_ai('[' + i + '] ' + nome + tag);
+        i = i + 1;
+    }
+
+    pense qtdEx = contarPartes(rascunhoExercicios, ';');
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('EXERCÍCIOS NO TREINO: ' + qtdEx + '\n');
+    diga_ai('[0] Voltar às categorias');
+    imprimirAviso();
+    diga_ai('\nSelecione um exercício: ');
+}
+
+meu_rei mostrarConfirmarExercicio() {
+    iniciarTela();
+    pense dados = obterDadosExercicio(catAtualId, exAtualIndice);
+    pense nome = obterParte(dados, '|', 0);
+    pense tipo = obterParte(dados, '|', 1);
+    pense p1 = obterParte(dados, '|', 2);
+    pense p2 = obterParte(dados, '|', 3);
+    pense p3 = obterParte(dados, '|', 4);
+
+    imprimirCabecalho('DETALHES DO EXERCÍCIO', '');
+    diga_ai('\nExercício: ' + nome);
+    pense nomeCat = obterNomeCategoria(catAtualId);
+    diga_ai('Categoria: ' + nomeCat + '\n');
+
+    oxente (tipo === 'cardio') {
+        diga_ai('Duração: ' + p1);
+        diga_ai('Velocidade: ' + p2);
+    } vixe {
+        diga_ai('Séries: ' + p1);
+        diga_ai('Repetições: ' + p2);
+        diga_ai('Carga: ' + p3);
+    }
+
+    diga_ai('\n--------------------------------------------------\n');
+    diga_ai('[1] Adicionar ao treino');
+    diga_ai('[0] Voltar');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarRevisarTreino() {
+    iniciarTela();
+    pense qtdEx = contarPartes(rascunhoExercicios, ';');
+
+    imprimirCabecalho('REVISÃO DO TREINO', rascunhoNome);
+    exibirExerciciosPorCategoria(rascunhoExercicios, paia);
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('TOTAL DE EXERCÍCIOS: ' + qtdEx + '\n');
+    diga_ai('[1] Confirmar treino');
+    diga_ai('[2] Remover exercícios');
+    diga_ai('[3] Adicionar mais exercícios');
+    diga_ai('[0] Cancelar');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarRemoverExercicio() {
+    iniciarTela();
+    imprimirCabecalho('REMOVER EXERCÍCIOS', rascunhoNome);
+    diga_ai('');
+
+    pense totalEx = contarPartes(rascunhoExercicios, ';');
+    bote i = 0;
+    paletada (i < totalEx) {
+        pense item = obterParte(rascunhoExercicios, ';', i);
+        pense cId = vira_numero(obterParte(item, ':', 0));
+        pense eIdx = vira_numero(obterParte(item, ':', 1));
+        pense dados = obterDadosExercicio(cId, eIdx);
+        pense nome = obterParte(dados, '|', 0);
+        pense nomeCat = obterNomeCategoria(cId);
+        pense numItem = i + 1;
+        diga_ai('[' + numItem + '] ' + nome + ' (' + nomeCat + ')');
+        i = i + 1;
+    }
+
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('[0] Voltar');
+    imprimirAviso();
+    diga_ai('\nDigite o número do exercício para remover (ou 0 para voltar): ');
+}
+
+meu_rei mostrarEscolherDias() {
+    iniciarTela();
+    imprimirCabecalho('DIAS DA SEMANA', rascunhoNome);
+    diga_ai('\nEm quais dias você realizará este treino?\n');
+
+    bote i = 0;
+    paletada (i < 7) {
+        bote marca = '';
+        pense chave = '' + i;
+        pense achou = contemItem(rascunhoDias, ',', chave);
+        oxente (achou === massa) {
+            marca = ' [✓]';
+        }
+        pense numDia = i + 1;
+        pense nomeDia = obterNomeDia(i);
+        diga_ai('[' + numDia + '] ' + nomeDia + marca);
+        i = i + 1;
+    }
+
+    diga_ai('\n--------------------------------------------------');
+    oxente (rascunhoDias !== '') {
+        pense diasFmt = formatarDias(rascunhoDias);
+        diga_ai('Dias selecionados: ' + diasFmt + '\n');
+    }
+    diga_ai('Selecione os dias desejados.');
+    diga_ai('Exemplo: 1, 3, 5');
+    imprimirAviso();
+    diga_ai('\nSua escolha: ');
+}
+
+meu_rei mostrarConfirmarDias() {
+    iniciarTela();
+    imprimirCabecalho('CONFIRMAR DIAS DA SEMANA', rascunhoNome);
+    pense diasFmt = formatarDias(rascunhoDias);
+    diga_ai('\nDias escolhidos: ' + diasFmt);
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('[1] Confirmar e finalizar');
+    diga_ai('[2] Alterar dias');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarTreinoFinalizado() {
+    iniciarTela();
+    imprimirCabecalho('TREINO FINALIZADO', '');
+    pense nomeUp = rascunhoNome.toUpperCase();
+    diga_ai('\nNOME: ' + nomeUp);
+    pense diasFmt = formatarDias(rascunhoDias);
+    diga_ai('\nDIAS: ' + diasFmt);
+    diga_ai('\n--------------------------------------------------');
+    exibirExerciciosPorCategoria(rascunhoExercicios, massa);
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('O QUE DESEJA FAZER?\n');
+    diga_ai('[1] Criar próximo treino');
+    diga_ai('[2] Salvar e prosseguir para a rotina (Dashboard)');
+    diga_ai('[3] Editar este treino');
+    diga_ai('[4] Voltar ao menu principal');
+    diga_ai('[0] Sair');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarEditarTreino() {
+    iniciarTela();
+    pense qtdEx = contarPartes(rascunhoExercicios, ';');
+    imprimirCabecalho('EDITAR TREINO', rascunhoNome);
+    pense diasFmt = formatarDias(rascunhoDias);
+    diga_ai('\nDIAS: ' + diasFmt);
+    diga_ai('TOTAL DE EXERCÍCIOS: ' + qtdEx);
+    diga_ai('\n--------------------------------------------------');
+    exibirExerciciosPorCategoria(rascunhoExercicios, paia);
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('[1] Adicionar exercícios');
+    diga_ai('[2] Remover exercícios');
+    diga_ai('[3] Alterar dias da semana');
+    diga_ai('[4] Alterar título do treino');
+    diga_ai('[5] Salvar alterações');
+    diga_ai('[0] Cancelar e voltar ao menu principal');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarSelecionarTreinoLista(tituloTela, promptTexto) {
+    iniciarTela();
+    imprimirCabecalho(tituloTela, '');
+    diga_ai('');
+
+    pense total = contarPartes(treinosData, '#');
+    bote i = 0;
+    paletada (i < total) {
+        pense reg = obterParte(treinosData, '#', i);
+        pense nome = obterParte(reg, '|', 2);
+        pense dias = obterParte(reg, '|', 4);
+        pense diasFmt = formatarDias(dias);
+        pense numItem = i + 1;
+        diga_ai('[' + numItem + '] ' + nome + ' — ' + diasFmt);
+        i = i + 1;
+    }
+
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('[0] Voltar ao menu principal');
+    imprimirAviso();
+    diga_ai('\n' + promptTexto);
+}
+
+meu_rei mostrarConfirmarExclusao() {
+    iniciarTela();
+    pense reg = obterParte(treinosData, '#', treinoAlvoId);
+    pense nome = obterParte(reg, '|', 2);
+
+    imprimirCabecalho('EXCLUIR TREINO', '');
+    pense nomeUp = nome.toUpperCase();
+    diga_ai('\nTreino selecionado: ' + nomeUp);
+    diga_ai('\nTem certeza de que deseja excluir este treino?\n');
+    diga_ai('[1] Sim, excluir');
+    diga_ai('[0] Cancelar');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarVisualizarTreinos() {
+    iniciarTela();
+    imprimirCabecalho('TREINOS CADASTRADOS', '');
+    diga_ai('');
+
+    pense total = contarPartes(treinosData, '#');
+    pense ultimo = total - 1;
+    bote i = 0;
+    paletada (i < total) {
+        pense reg = obterParte(treinosData, '#', i);
+        pense nome = obterParte(reg, '|', 2);
+        pense exs = obterParte(reg, '|', 3);
+        pense dias = obterParte(reg, '|', 4);
+
+        pense nomeUp = nome.toUpperCase();
+        diga_ai('NOME: ' + nomeUp);
+        pense diasFmt = formatarDias(dias);
+        diga_ai('DIAS: ' + diasFmt);
+        exibirExerciciosPorCategoria(exs, paia);
+        oxente (i < ultimo) {
+            diga_ai('\n--------------------------------------------------\n');
+        }
+        i = i + 1;
+    }
+
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('[0] Voltar ao menu principal');
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei mostrarDashboard() {
+    iniciarTela();
+    imprimirCabecalho('ROTINA DA SEMANA (DASHBOARD)', '');
+    diga_ai('');
+
+    pense totalTreinos = contarPartes(treinosData, '#');
+    bote d = 0;
+    paletada (d < 7) {
+        pense chaveDia = '' + d;
+        bote resumo = '';
+        bote t = 0;
+        paletada (t < totalTreinos) {
+            pense reg = obterParte(treinosData, '#', t);
+            pense nome = obterParte(reg, '|', 2);
+            pense dias = obterParte(reg, '|', 4);
+            pense achou = contemItem(dias, ',', chaveDia);
+            oxente (achou === massa) {
+                oxente (resumo === '') {
+                    resumo = nome;
+                } vixe {
+                    resumo = resumo + ', ' + nome;
+                }
+            }
+            t = t + 1;
+        }
+        oxente (resumo === '') {
+            resumo = 'Livre';
+        }
+        bote concluido = '';
+        pense achouConcluido = contemItem(diasConcluidosStr, ',', chaveDia);
+        oxente (achouConcluido === massa) {
+            concluido = ' [✓ Concluído]';
+        }
+        bote seta = '  ';
+        oxente (d === diaAtivo) {
+            seta = '>>';
+        }
+        pense numDia = d + 1;
+        pense nomeDia = obterNomeDia(d);
+        diga_ai(seta + ' [' + numDia + '] ' + nomeDia + ' — ' + resumo + concluido);
+        d = d + 1;
+    }
+
+    diga_ai('\n--------------------------------------------------');
+    pense nomeDiaAtivo = obterNomeDia(diaAtivo);
+    pense nomeDiaUp = nomeDiaAtivo.toUpperCase();
+    diga_ai('DIA SELECIONADO: ' + nomeDiaUp + '\n');
+
+    pense chaveAtiva = '' + diaAtivo;
+    bote temTreinoHoje = paia;
+    bote k = 0;
+    paletada (k < totalTreinos) {
+        pense regK = obterParte(treinosData, '#', k);
+        pense nomeK = obterParte(regK, '|', 2);
+        pense exs = obterParte(regK, '|', 3);
+        pense diasK = obterParte(regK, '|', 4);
+        pense achouK = contemItem(diasK, ',', chaveAtiva);
+        oxente (achouK === massa) {
+            temTreinoHoje = massa;
+            pense nomeKUp = nomeK.toUpperCase();
+            diga_ai(nomeKUp);
+            exibirExerciciosPorCategoria(exs, paia);
+            diga_ai('');
+        }
+        k = k + 1;
+    }
+
+    oxente (temTreinoHoje === paia) {
+        diga_ai('Não há treino programado para este dia.');
+    }
+
+    diga_ai('\n--------------------------------------------------');
+    diga_ai('[1..7] Selecionar dia da semana');
+    diga_ai('[M] Marcar / desmarcar dia como concluído');
+    diga_ai('[0] Voltar ao menu principal');
+    imprimirAviso();
+    diga_ai('\nEscolha uma opção: ');
+}
+
+meu_rei encerrarCLI() {
+    diga_ai('\nAplicação encerrada.\n');
+    achegue.sossega();
+}
+
+// ======================
+// Fluxo Interativo
+// ======================
+
+meu_rei tratarEntrada(entrada) {
+    pense texto = entrada.limpa();
+    pense totalTreinos = contarPartes(treinosData, '#');
+
+    oxente (estado === 1) {
+        oxente (texto === '0') {
+            encerrarCLI();
+        } vixe oxente (texto === '1') {
+            iniciarNovoRascunho();
+            estado = 2;
+            mostrarSelecionarCategorias();
+        } vixe oxente (totalTreinos > 0 && texto === '2') {
+            estado = 10;
+            mostrarSelecionarTreinoLista('EDITAR TREINO EXISTENTE', 'Escolha o treino que deseja editar: ');
+        } vixe oxente (totalTreinos > 0 && texto === '3') {
+            estado = 19;
+            mostrarSelecionarTreinoLista('EXCLUIR TREINO', 'Selecione o treino que deseja excluir: ');
+        } vixe oxente (totalTreinos > 0 && texto === '4') {
+            estado = 21;
+            mostrarVisualizarTreinos();
+        } vixe oxente (totalTreinos > 0 && texto === '5') {
+            diaAtivo = 0;
+            estado = 22;
+            mostrarDashboard();
+        } vixe {
+            aviso = 'Opção inválida.';
+            mostrarMenuPrincipal();
+        }
+    } vixe oxente (estado === 2 || estado === 12) {
+        oxente (texto === '0') {
+            oxente (rascunhoExercicios === '') {
+                aviso = 'Adicione pelo menos um exercício antes de finalizar.';
+                mostrarSelecionarCategorias();
+            } vixe oxente (estado === 2) {
+                estado = 5;
+                mostrarRevisarTreino();
+            } vixe {
+                estado = 11;
+                mostrarEditarTreino();
+            }
+        } vixe {
+            pense num = vira_numero(texto);
+            pense ehNaN = eh_barril(num);
+            pense totalCats = obterTotalCategorias();
+            oxente (texto === '' || ehNaN === massa || num < 1 || num > totalCats || (num % 1) !== 0) {
+                aviso = 'Categoria inválida. Escolha de 1 a ' + totalCats + ' ou 0 para finalizar.';
+                mostrarSelecionarCategorias();
+            } vixe {
+                catAtualId = num;
+                oxente (estado === 2) {
+                    estado = 3;
+                } vixe {
+                    estado = 13;
+                }
+                mostrarSelecionarExercicios();
+            }
+        }
+    } vixe oxente (estado === 3 || estado === 13) {
+        oxente (texto === '0') {
+            oxente (estado === 3) {
+                estado = 2;
+            } vixe {
+                estado = 12;
+            }
+            mostrarSelecionarCategorias();
+        } vixe {
+            pense num = vira_numero(texto);
+            pense ehNaN = eh_barril(num);
+            pense totalEx = obterQtdExerciciosCategoria(catAtualId);
+            oxente (texto === '' || ehNaN === massa || num < 1 || num > totalEx || (num % 1) !== 0) {
+                aviso = 'Exercício inválido.';
+                mostrarSelecionarExercicios();
+            } vixe {
+                pense jaTem = exercicioJaNoRascunho(catAtualId, num);
+                oxente (jaTem === massa) {
+                    pense dados = obterDadosExercicio(catAtualId, num);
+                    pense nomeEx = obterParte(dados, '|', 0);
+                    aviso = '"' + nomeEx + '" já está no treino.';
+                    mostrarSelecionarExercicios();
+                } vixe {
+                    exAtualIndice = num;
+                    oxente (estado === 3) {
+                        estado = 4;
+                    } vixe {
+                        estado = 14;
+                    }
+                    mostrarConfirmarExercicio();
+                }
+            }
+        }
+    } vixe oxente (estado === 4 || estado === 14) {
+        oxente (texto === '0') {
+            oxente (estado === 4) {
+                estado = 3;
+            } vixe {
+                estado = 13;
+            }
+            mostrarSelecionarExercicios();
+        } vixe oxente (texto === '1') {
+            pense chave = catAtualId + ':' + exAtualIndice;
+            rascunhoExercicios = adicionarItemUnico(rascunhoExercicios, ';', chave);
+            pense dados = obterDadosExercicio(catAtualId, exAtualIndice);
+            pense nomeEx = obterParte(dados, '|', 0);
+            aviso = 'Exercício "' + nomeEx + '" adicionado ao treino!';
+            oxente (estado === 4) {
+                estado = 3;
+            } vixe {
+                estado = 13;
+            }
+            mostrarSelecionarExercicios();
+        } vixe {
+            aviso = 'Opção inválida. Digite 1 para adicionar ou 0 para voltar.';
+            mostrarConfirmarExercicio();
+        }
+    } vixe oxente (estado === 5) {
+        oxente (texto === '1') {
+            estado = 7;
+            mostrarEscolherDias();
+        } vixe oxente (texto === '2') {
+            estado = 6;
+            mostrarRemoverExercicio();
+        } vixe oxente (texto === '3') {
+            estado = 2;
+            mostrarSelecionarCategorias();
+        } vixe oxente (texto === '0') {
+            estado = 1;
+            mostrarMenuPrincipal();
+        } vixe {
+            aviso = 'Opção inválida.';
+            mostrarRevisarTreino();
+        }
+    } vixe oxente (estado === 6 || estado === 15) {
+        oxente (texto === '0') {
+            oxente (estado === 6) {
+                estado = 5;
+                mostrarRevisarTreino();
+            } vixe {
+                estado = 11;
+                mostrarEditarTreino();
+            }
+        } vixe {
+            pense num = vira_numero(texto);
+            pense ehNaN = eh_barril(num);
+            pense totalEx = contarPartes(rascunhoExercicios, ';');
+            oxente (texto === '' || ehNaN === massa || num < 1 || num > totalEx || (num % 1) !== 0) {
+                aviso = 'Número inválido.';
+                mostrarRemoverExercicio();
+            } vixe {
+                pense idx = num - 1;
+                rascunhoExercicios = removerItemPorIndice(rascunhoExercicios, ';', idx);
+                aviso = 'Exercício removido.';
+                oxente (rascunhoExercicios === '') {
+                    aviso = 'Todos os exercícios foram removidos. Adicione pelo menos um.';
+                    oxente (estado === 6) {
+                        estado = 2;
+                    } vixe {
+                        estado = 12;
+                    }
+                    mostrarSelecionarCategorias();
+                } vixe {
+                    mostrarRemoverExercicio();
+                }
+            }
+        }
+    } vixe oxente (estado === 7 || estado === 16) {
+        pense diasLidos = lerDiasDigitados(texto);
+        oxente (diasLidos === '') {
+            aviso = 'Entrada inválida. Digite números de 1 a 7 separados por vírgula (ex: 1, 3, 5).';
+            mostrarEscolherDias();
+        } vixe {
+            rascunhoDias = diasLidos;
+            oxente (estado === 7) {
+                estado = 8;
+            } vixe {
+                estado = 17;
+            }
+            mostrarConfirmarDias();
+        }
+    } vixe oxente (estado === 8 || estado === 17) {
+        oxente (texto === '1') {
+            oxente (estado === 8) {
+                salvarRascunhoEmMemoria();
+                estado = 9;
+                mostrarTreinoFinalizado();
+            } vixe {
+                estado = 11;
+                mostrarEditarTreino();
+            }
+        } vixe oxente (texto === '2') {
+            oxente (estado === 8) {
+                estado = 7;
+            } vixe {
+                estado = 16;
+            }
+            mostrarEscolherDias();
+        } vixe {
+            aviso = 'Opção inválida.';
+            mostrarConfirmarDias();
+        }
+    } vixe oxente (estado === 9) {
+        oxente (texto === '1') {
+            iniciarNovoRascunho();
+            estado = 2;
+            mostrarSelecionarCategorias();
+        } vixe oxente (texto === '2') {
+            diaAtivo = 0;
+            estado = 22;
+            mostrarDashboard();
+        } vixe oxente (texto === '3') {
+            estado = 11;
+            mostrarEditarTreino();
+        } vixe oxente (texto === '4') {
+            estado = 1;
+            mostrarMenuPrincipal();
+        } vixe oxente (texto === '0') {
+            encerrarCLI();
+        } vixe {
+            aviso = 'Opção inválida.';
+            mostrarTreinoFinalizado();
+        }
+    } vixe oxente (estado === 10) {
+        oxente (texto === '0') {
+            estado = 1;
+            mostrarMenuPrincipal();
+        } vixe {
+            pense num = vira_numero(texto);
+            pense ehNaN = eh_barril(num);
+            oxente (texto === '' || ehNaN === massa || num < 1 || num > totalTreinos || (num % 1) !== 0) {
+                aviso = 'Treino inválido.';
+                mostrarSelecionarTreinoLista('EDITAR TREINO EXISTENTE', 'Escolha o treino que deseja editar: ');
+            } vixe {
+                pense idx = num - 1;
+                carregarRascunhoDeTreino(idx);
+                estado = 11;
+                mostrarEditarTreino();
+            }
+        }
+    } vixe oxente (estado === 11) {
+        oxente (texto === '0') {
+            estado = 1;
+            mostrarMenuPrincipal();
+        } vixe oxente (texto === '1') {
+            estado = 12;
+            mostrarSelecionarCategorias();
+        } vixe oxente (texto === '2') {
+            estado = 15;
+            mostrarRemoverExercicio();
+        } vixe oxente (texto === '3') {
+            estado = 16;
+            mostrarEscolherDias();
+        } vixe oxente (texto === '4') {
+            estado = 18;
+            diga_ai('Digite o novo título do treino: ');
+        } vixe oxente (texto === '5') {
+            oxente (rascunhoExercicios === '') {
+                aviso = 'O treino precisa ter pelo menos um exercício.';
+                mostrarEditarTreino();
+            } vixe {
+                salvarRascunhoEmMemoria();
+                aviso = 'Alterações salvas com sucesso! :)';
+                estado = 9;
+                mostrarTreinoFinalizado();
+            }
+        } vixe {
+            aviso = 'Opção inválida.';
+            mostrarEditarTreino();
+        }
+    } vixe oxente (estado === 18) {
+        oxente (texto !== '') {
+            rascunhoNome = texto;
+        }
+        estado = 11;
+        mostrarEditarTreino();
+    } vixe oxente (estado === 19) {
+        oxente (texto === '0') {
+            estado = 1;
+            mostrarMenuPrincipal();
+        } vixe {
+            pense num = vira_numero(texto);
+            pense ehNaN = eh_barril(num);
+            oxente (texto === '' || ehNaN === massa || num < 1 || num > totalTreinos || (num % 1) !== 0) {
+                aviso = 'Treino inválido.';
+                mostrarSelecionarTreinoLista('EXCLUIR TREINO', 'Selecione o treino que deseja excluir: ');
+            } vixe {
+                treinoAlvoId = num - 1;
+                estado = 20;
+                mostrarConfirmarExclusao();
+            }
+        }
+    } vixe oxente (estado === 20) {
+        oxente (texto === '1') {
+            pense reg = obterParte(treinosData, '#', treinoAlvoId);
+            pense nomeExcluido = obterParte(reg, '|', 2);
+            treinosData = removerItemPorIndice(treinosData, '#', treinoAlvoId);
+            aviso = 'Treino "' + nomeExcluido + '" excluído.';
+        }
+        estado = 1;
+        mostrarMenuPrincipal();
+    } vixe oxente (estado === 21) {
+        estado = 1;
+        mostrarMenuPrincipal();
+    } vixe oxente (estado === 22) {
+        oxente (texto === '0') {
+            estado = 1;
+            mostrarMenuPrincipal();
+        } vixe oxente (texto === 'm' || texto === 'M') {
+            pense chave = '' + diaAtivo;
+            pense achou = contemItem(diasConcluidosStr, ',', chave);
+            oxente (achou === massa) {
+                diasConcluidosStr = removerItemPorValor(diasConcluidosStr, ',', chave);
+            } vixe {
+                diasConcluidosStr = adicionarItemUnico(diasConcluidosStr, ',', chave);
+            }
+            mostrarDashboard();
+        } vixe {
+            pense num = vira_numero(texto);
+            pense ehNaN = eh_barril(num);
+            oxente (texto !== '' && ehNaN === paia && num >= 1 && num <= 7 && (num % 1) === 0) {
+                diaAtivo = num - 1;
+                mostrarDashboard();
+            } vixe {
+                aviso = 'Opção inválida.';
+                mostrarDashboard();
+            }
+        }
+    }
+}
+
+// === = ===
+// Inicialização
+// === = ===
+
+meu_rei iniciarCLI() {
+    achegue.bota_formato('utf8');
+
+    treinosData = '';
+    diasConcluidosStr = '';
+    aviso = '';
+    estado = 1;
+
+    mostrarMenuPrincipal();
+    achegue.escuta('dados', tratarEntrada);
+}
+
+iniciarCLI();
